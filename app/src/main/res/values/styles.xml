@@ -1,20 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Style C Soft Tactile 2.5D Ceramic Theme with full popup/dialog/surface overrides (zero M3 default lavender) -->
+    <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/pb_primary</item>
+        <item name="colorOnPrimary">@color/pb_on_primary</item>
+        <item name="colorPrimaryContainer">@color/pb_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/pb_on_primary_container</item>
+        <item name="colorSecondary">@color/pb_secondary</item>
+        <item name="colorOnSecondary">@color/pb_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/pb_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/pb_on_secondary_container</item>
 
-    <!--
-        Base application theme, dependent on API level. This theme is replaced
-        by AppBaseTheme from res/values-vXX/styles.xml on newer devices.
-    -->
-    <style name="AppBaseTheme" parent="android:Theme.Light">
-        <!--
-            Theme customizations available in newer API levels can go in
-            res/values-vXX/styles.xml, while customizations related to
-            backward-compatibility can go here.
-        -->
+        <item name="android:colorBackground">@color/pb_background</item>
+        <item name="colorSurface">@color/pb_surface</item>
+        <item name="colorOnSurface">@color/pb_text_primary</item>
+        <item name="colorSurfaceVariant">@color/pb_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/pb_text_secondary</item>
+        <item name="colorOutline">@color/pb_outline</item>
+        <item name="colorOutlineVariant">@color/pb_divider</item>
+
+        <!-- Explicit M3 Surface Container overrides to block default lavender tonal elevation everywhere -->
+        <item name="colorSurfaceContainerLowest">@color/pb_surface_top</item>
+        <item name="colorSurfaceContainerLow">@color/pb_surface</item>
+        <item name="colorSurfaceContainer">@color/pb_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/pb_surface_bottom</item>
+        <item name="colorSurfaceContainerHighest">@color/pb_well_bg</item>
+
+        <item name="android:textColorPrimary">@color/pb_text_primary</item>
+        <item name="android:textColorSecondary">@color/pb_text_secondary</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+
+        <!-- Full popup, overflow menu & alert dialog theming -->
+        <item name="materialAlertDialogTheme">@style/PBAlertDialogTheme</item>
+        <item name="alertDialogTheme">@style/PBAlertDialogTheme</item>
+        <item name="popupMenuStyle">@style/PBPopupMenuStyle</item>
+        <item name="android:popupMenuStyle">@style/PBPopupMenuStyle</item>
+        <item name="actionBarPopupTheme">@style/PBPopupOverlay</item>
+        <item name="actionOverflowMenuStyle">@style/PBPopupMenuStyle</item>
+        <item name="android:dropDownListViewStyle">@style/PBDropDownListViewStyle</item>
     </style>
 
-    <!-- Application theme. -->
-    <style name="AppTheme" parent="AppBaseTheme">
-        <!-- All customizations that are NOT specific to a particular API-level can go here. -->
+    <style name="AppTheme.Dialog" parent="Theme.Material3.DayNight.Dialog.Alert">
+        <item name="colorPrimary">@color/pb_primary</item>
+        <item name="colorSurface">@color/pb_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/pb_surface</item>
+        <item name="android:windowBackground">@drawable/bg_tactile_dialog</item>
+        <item name="windowNoTitle">true</item>
     </style>
 
+    <style name="PBAlertDialogTheme" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/pb_primary</item>
+        <item name="colorOnPrimary">@color/pb_on_primary</item>
+        <item name="colorSecondary">@color/pb_secondary</item>
+        <item name="colorSurface">@color/pb_surface</item>
+        <item name="colorOnSurface">@color/pb_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/pb_text_secondary</item>
+        <item name="colorSurfaceContainerLowest">@color/pb_surface_top</item>
+        <item name="colorSurfaceContainerLow">@color/pb_surface</item>
+        <item name="colorSurfaceContainer">@color/pb_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/pb_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/pb_well_bg</item>
+        <item name="colorControlActivated">@color/pb_primary</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:textColorPrimary">@color/pb_text_primary</item>
+        <item name="android:textColorSecondary">@color/pb_text_secondary</item>
+        <item name="alertDialogStyle">@style/PBAlertDialogContainer</item>
+        <item name="buttonBarPositiveButtonStyle">@style/PBDialogPositiveButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/PBDialogNeutralButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/PBDialogNeutralButton</item>
+    </style>
+
+    <style name="PBAlertDialogContainer" parent="MaterialAlertDialog.Material3">
+        <item name="background">@drawable/bg_tactile_dialog</item>
+        <item name="backgroundInsetStart">20dp</item>
+        <item name="backgroundInsetEnd">20dp</item>
+        <item name="backgroundInsetTop">16dp</item>
+        <item name="backgroundInsetBottom">16dp</item>
+    </style>
+
+    <style name="PBDialogPositiveButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/pb_primary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="PBDialogNeutralButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/pb_text_secondary</item>
+    </style>
+
+    <style name="PBPopupOverlay" parent="ThemeOverlay.AppCompat.DayNight">
+        <item name="colorPrimary">@color/pb_primary</item>
+        <item name="colorSurface">@color/pb_surface</item>
+        <item name="colorSurfaceContainer">@color/pb_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/pb_surface</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:colorBackground">@color/pb_surface</item>
+        <item name="android:textColorPrimary">@color/pb_text_primary</item>
+        <item name="android:textColorSecondary">@color/pb_text_secondary</item>
+        <item name="popupMenuStyle">@style/PBPopupMenuStyle</item>
+        <item name="android:popupMenuStyle">@style/PBPopupMenuStyle</item>
+    </style>
+
+    <style name="PBPopupMenuStyle" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_tactile_popup</item>
+    </style>
+
+    <style name="PBDropDownListViewStyle" parent="Widget.AppCompat.ListView.DropDown">
+        <item name="android:divider">@color/pb_divider</item>
+        <item name="android:dividerHeight">1dp</item>
+    </style>
+
+    <style name="PBTactileSwitch" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="android:thumb">@drawable/pb_switch_thumb</item>
+        <item name="track">@drawable/pb_switch_track</item>
+        <item name="thumbTint">@null</item>
+        <item name="trackTint">@null</item>
+        <item name="showText">false</item>
+        <item name="switchMinWidth">52dp</item>
+    </style>
+
+    <style name="PBCard" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/pb_surface</item>
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">3dp</item>
+        <item name="strokeColor">@color/pb_outline</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
 </resources>

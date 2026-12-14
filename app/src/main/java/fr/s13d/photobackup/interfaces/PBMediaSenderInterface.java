@@ -18,14 +18,28 @@
  */
 package fr.s13d.photobackup.interfaces;
 
+import androidx.annotation.NonNull;
 
+import fr.s13d.photobackup.media.PBMedia;
+import fr.s13d.photobackup.transport.PBUploadProgress;
+
+/**
+ * Callback interface for media upload progress and status updates.
+ */
 public interface PBMediaSenderInterface {
 
-    void onMessage(final String message);
+    default void onMessage(@NonNull final String message) {
+    }
 
-    void onSendSuccess();
-    void onSendFailure();
+    default void onMediaStateChanged(@NonNull final PBMedia media) {
+    }
 
-    void onTestSuccess();
-    void onTestFailure();
+    default void onUploadProgress(@NonNull final PBUploadProgress progress) {
+    }
+
+    default void onSendSuccess() {
+    }
+
+    default void onSendFailure() {
+    }
 }

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Bottom inner highlight lip -->
+    <item android:top="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="14dp" />
+            <solid android:color="@color/pb_well_bottom_glow" />
+        </shape>
+    </item>
+    <!-- Top recessed shadow rim -->
+    <item android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="14dp" />
+            <solid android:color="@color/pb_well_inner_shadow" />
+        </shape>
+    </item>
+    <!-- Sunken ceramic well fill -->
+    <item android:top="1.5dp" android:left="1dp" android:right="1dp" android:bottom="1.5dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="12.5dp" />
+            <gradient
+                android:angle="270"
+                android:startColor="@color/pb_well_bg"
+                android:endColor="@color/pb_surface_bottom" />
+        </shape>
+    </item>
+</layer-list>

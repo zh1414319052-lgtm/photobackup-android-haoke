@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- App Identity -->
+    <string name="app_name">照片即时备份</string>
+    <string name="app_version">版本 %1$s (%2$d)</string>
+    <string name="share_receive_label">备份到照片即时备份</string>
+
+    <!-- Main Dashboard -->
+    <string name="service_title">自动备份服务</string>
+    <string name="service_state_running">运行中</string>
+    <string name="service_state_not_running">已暂停</string>
+    <string name="service_desc_running">正在监听选定目录，发现新拍照片将自动备份到你的服务器。</string>
+    <string name="service_desc_not_running">开启后将自动监听新拍照片并备份到你的自建服务器或共享目录。</string>
+    <string name="server_not_configured">尚未配置备份服务器</string>
+    <string name="server_connected_summary">[%1$s] %2$s · %3$s</string>
+    <string name="backup_volume_summary">已安全备份 %1$d 项 · %2$s</string>
+    <string name="upload_progress_detail">%1$d%% · %2$s · 剩余 %3$d 项</string>
+    <string name="action_open_journal">上传日志</string>
+    <string name="action_upload_all">上传全部</string>
+    <string name="action_configure_server">去配置</string>
+
+    <!-- Settings Sections -->
+    <string name="section_server_and_network">服务器与网络</string>
+    <string name="section_media_scope">备份媒体与目录</string>
+    <string name="section_power_and_filters">电源保护与文件过滤</string>
+    <string name="section_info">日志与关于</string>
+
+    <!-- Backends & Server Settings -->
+    <string name="backend_photobackup">PhotoBackup</string>
+    <string name="backend_webdav">WebDAV</string>
+    <string name="backend_smb">SMB 共享</string>
+    <string name="server_backend_label">备份后端协议</string>
+    <string name="server_pref_title">配置服务器</string>
+    <string name="server_pref_summary">点击配置 PhotoBackup、WebDAV 或局域网 SMB 共享</string>
+    <string name="server_url_title">主地址（推荐填家庭内网地址）</string>
+    <string name="server_url_hint">例如 http://192.168.1.10:8420</string>
+    <string name="server_url_summary">填写支持 PhotoBackup 协议的完整 HTTP 或 HTTPS 地址。</string>
+    <string name="server_webdav_url_hint">例如 https://nas.local:5006/dav/Photos</string>
+    <string name="server_webdav_url_summary">填写 WebDAV 目标目录地址（群晖、飞牛 NAS、Alist、Nextcloud 等均支持）。</string>
+    <string name="server_fallback_url_title">备用地址（可选，外出/公网域名）</string>
+    <string name="server_fallback_url_hint">例如 https://photos.example.com</string>
+    <string name="server_fallback_url_summary">当主内网地址连不上时，自动无缝切换至备用地址上传。</string>
+    <string name="server_password_title">服务器密码</string>
+    <string name="server_password_hint">输入服务器密码</string>
+    <string name="server_password_hint_keep">留空则保留当前已保存的密码</string>
+    <string name="server_password_summary">尚未设置密码</string>
+    <string name="server_password_summary_set">已保存密码（本地仅存储 SHA-512 摘要）</string>
+    <string name="server_account_username">用户名</string>
+    <string name="server_account_password">密码</string>
+    <string name="server_account_optional_hint">匿名/访客共享可留空</string>
+    <string name="server_smb_host_title">主 SMB 主机 / 内网 IP</string>
+    <string name="server_smb_host_hint">例如 192.168.1.100</string>
+    <string name="server_smb_fallback_host_title">备用 SMB 主机 / IP（可选）</string>
+    <string name="server_smb_port_title">端口（默认 445）</string>
+    <string name="server_smb_share_title">共享文件夹名称（Share）</string>
+    <string name="server_smb_share_hint">例如 Photos</string>
+    <string name="server_smb_path_title">子目录路径（可选）</string>
+    <string name="server_smb_path_hint">例如 PhoneBackup</string>
+    <string name="server_smb_domain_title">域 / 工作组（可选）</string>
+    <string name="server_organize_by_date_title">按年/月自动建子目录（YYYY/MM）</string>
+    <string name="server_organize_by_date_desc">在 WebDAV 或 SMB 共享中按拍摄/添加年月自动归档照片。</string>
+    <string name="server_basic_auth_section">HTTP 基础认证 (Basic Auth)</string>
+    <string name="server_basic_auth_switch">启用 HTTP 基础认证</string>
+    <string name="server_basic_auth_desc">适用于在反向代理前开启了 Basic Auth 保护的服务器。</string>
+    <string name="server_basic_auth_login">用户名</string>
+    <string name="server_basic_auth_pass">基础认证密码</string>
+    <string name="server_self_signed_title">信任自签名 HTTPS 证书</string>
+    <string name="server_self_signed_desc">仅在连接自己受信任的局域网自签名服务器时开启。</string>
+    <string name="server_test_button">测试连接</string>
+    <string name="server_save_button">保存配置</string>
+    <string name="server_testing">正在测试连接…</string>
+    <string name="server_saved_toast">服务器配置已保存。</string>
+    <string name="server_test_via_fallback">已通过备用地址连接验证通过！</string>
+
+    <!-- QR Config & Beginner Setup Guide -->
+    <string name="action_scan_qr">扫码导入</string>
+    <string name="action_export_qr">生成二维码</string>
+    <string name="action_setup_guide">建站指引</string>
+    <string name="qr_scan_prompt">将照片即时备份配置二维码放入框内即可自动识别</string>
+    <string name="qr_import_success">已从二维码导入配置，请核对后点击保存。</string>
+    <string name="qr_import_invalid">无法识别该二维码内容，请使用本软件导出的配置二维码或标准 JSON。</string>
+    <string name="qr_scan_from_image">从相册选图</string>
+    <string name="qr_export_title">服务器配置二维码</string>
+    <string name="qr_export_desc">使用另一台手机扫码即可快速填入服务器配置。出于安全考虑，默认不包含密码。</string>
+    <string name="qr_export_include_creds">在二维码中包含密码/摘要（仅限私下给家人扫码）</string>
+    <string name="qr_generate_failed">生成二维码失败。</string>
+    <string name="guide_dialog_title">新手快速部署服务端指引</string>
+    <string name="guide_copy_command">复制部署命令</string>
+    <string name="guide_copied_toast">已复制到剪贴板。</string>
+    <string name="guide_photobackup_body">PhotoBackup 原生服务端（Docker / Go）：\n1. 在电脑、NAS 或树莓派上运行：\ndocker run -d -p 8420:8420 -v /your/photos:/photos -e PHOTOBACKUP_PASSWORD=你的密码 photobackup/server\n\n2. 在上方主地址填入 http://&lt;内网IP&gt;:8420 与相同密码，点“测试连接”即可。</string>
+    <string name="guide_webdav_body">WebDAV 服务端（群晖 / 飞牛 NAS / Alist / Rclone）：\n1. 在 NAS 控制台启用 WebDAV 服务，或在电脑运行一行命令：\nrclone serve webdav /你的照片目录 --addr :8080 --user admin --pass 123456\n\n2. 顶部切换至“WebDAV”，填入 http://&lt;内网IP&gt;:8080/ 与账号密码即可。</string>
+    <string name="guide_smb_body">SMB 局域网共享（Windows / macOS 电脑 / NAS 零部署）：\n1. Windows 右键新建文件夹 → 属性 → 共享 → 共享给指定用户；macOS 在系统设置 → 通用 → 共享中开启“文件共享（SMB）”。\n2. 顶部切换至“SMB 共享”，填入电脑局域网 IP（如 192.168.1.100）、共享文件夹名及电脑登录账号密码。\n3. 手机与电脑连在同一个 Wi-Fi（或组网 VPN/Tailscale）下即可直传。</string>
+
+    <!-- Network Policy & Home Wi-Fi SSID -->
+    <string name="only_wifi_title">备份网络</string>
+    <string name="only_wifi">仅使用 Wi-Fi</string>
+    <string name="not_only_wifi">使用 Wi-Fi 或移动网络</string>
+    <string name="home_wifi_title">指定家庭 Wi-Fi（SSID）</string>
+    <string name="home_wifi_any_summary">不限制（连接任意 Wi-Fi 均可自动备份）</string>
+    <string name="home_wifi_restricted_summary">仅在这些 Wi-Fi 下自动备份：%1$s</string>
+    <string name="home_wifi_dialog_desc">输入允许自动备份的家庭 Wi-Fi 名称（多个用英文逗号隔开）。外出连接其他 Wi-Fi 时将静默暂停不弹窗打扰；留空则不限制。</string>
+    <string name="home_wifi_input_hint">例如 Home_5G, Home_WiFi</string>
+    <string name="home_wifi_fill_current">填入当前 Wi-Fi</string>
+    <string name="home_wifi_current_unavailable">无法读取当前 Wi-Fi 名称。请开启定位并授予位置权限，或直接手动输入 Wi-Fi 名称。</string>
+    <string name="home_wifi_clear">不限制 Wi-Fi</string>
+
+    <!-- Power Protection & File Filters -->
+    <string name="charging_only_title">仅充电时自动备份</string>
+    <string name="charging_only_summary_off">使用电池或充电时均可备份</string>
+    <string name="charging_only_summary_on">连接电源充电时才自动在后台上传</string>
+    <string name="low_battery_title">低电量自动暂停</string>
+    <string name="low_battery_off">已关闭</string>
+    <string name="low_battery_threshold">未充电且电量低于 %1$d%% 时暂停</string>
+    <string name="min_size_title">跳过极小缓存图</string>
+    <string name="min_size_off">已关闭（保留全部大小）</string>
+    <string name="min_size_kb">自动跳过小于 %1$d KB 的缩略图/小图</string>
+    <string name="mobile_max_size_title">移动网络单文件上限</string>
+    <string name="mobile_max_size_off">移动网络不限制单文件大小</string>
+    <string name="mobile_max_size_mb">移动网络下超过 %1$d MB 的文件等待 Wi-Fi 再传</string>
+
+    <!-- Media Scope -->
+    <string name="only_recent_upload_title">备份范围</string>
+    <string name="only_recent_upload">仅备份新拍照片</string>
+    <string name="not_only_recent_upload">备份所选目录中的全部照片</string>
+    <string name="folders_to_backup_title">需要备份的文件夹</string>
+    <string name="folders_all_selected_summary">全部文件夹（未限定特定目录）</string>
+    <string name="folders_count_summary">已选 %1$d 个：%2$s</string>
+    <string name="folders_empty_dialog">未在设备上扫描到照片或视频文件夹。</string>
+    <string name="folders_select_all">全选</string>
+    <string name="folders_clear_all">恢复全部</string>
+    <string name="backup_videos_title">同时备份视频</string>
+    <string name="backup_videos_summary_off">仅备份照片</string>
+    <string name="backup_videos_summary_on">同时备份照片和视频</string>
+
+    <!-- Permissions -->
+    <string name="permission_banner_title">需要照片与媒体访问权限</string>
+    <string name="permission_banner_desc">授予访问权限后，才能扫描相册目录并自动上传新拍照片。</string>
+    <string name="permission_partial_banner_title">当前仅为部分照片授权</string>
+    <string name="permission_partial_banner_desc">应用只能读取已选照片。如需自动备份新拍照片，请在系统设置中授予全部照片访问权限。</string>
+    <string name="permission_grant_button">授予权限</string>
+    <string name="permission_settings_button">前往设置</string>
+    <string name="toast_permission_not_granted">未获得照片访问权限，照片即时备份无法扫描和上传图片。</string>
+    <string name="toast_camera_permission_denied">需要相机权限才能扫描配置二维码。</string>
+
+    <!-- Toasts & Validation -->
+    <string name="toast_urisyntaxexception">地址无效，请输入正确的 http:// 或 https:// 地址。</string>
+    <string name="toast_serverpassempty">请先填写服务器密码。</string>
+    <string name="toast_smb_required">请填写 SMB 主机地址与共享文件夹名称。</string>
+    <string name="toast_configuration_ok">服务器连接测试通过！</string>
+    <string name="toast_configuration_ko">服务器连接失败：%1$s</string>
+    <string name="toast_upload_all_started">已将 %1$d 项未同步媒体加入上传队列。</string>
+    <string name="toast_upload_all_none">当前范围内的媒体均已完成备份。</string>
+    <string name="toast_retry_failed_started">正在重试 %1$d 项失败任务。</string>
+    <string name="toast_retry_failed_none">当前没有失败的上传任务。</string>
+    <string name="toast_service_started">自动备份服务已启动。</string>
+    <string name="toast_service_stopped">自动备份服务已暂停。</string>
+    <string name="toast_manual_upload_started">已开始手动上传：%1$s</string>
+    <string name="toast_upload_success">已备份：%1$s</string>
+    <string name="toast_upload_failed">上传失败（%1$s）：%2$s</string>
+    <string name="toast_server_not_ready">请先完成服务器配置。</string>
+    <string name="toast_open_browser_failed">无法打开外部浏览器，请手动访问：%1$s</string>
+
+    <!-- Upload Journal, Multi-Select, Reset & Free Space -->
+    <string name="journal_title">上传日志</string>
+    <string name="journal_summary_counts">已保存 %1$d · 等待 %2$d · 失败 %3$d</string>
+    <string name="journal_summary_empty">点击查看照片备份状态与手动补传</string>
+    <string name="journal_search_hint">搜索文件名或文件夹…</string>
+    <string name="journal_backedup">已保存</string>
+    <string name="journal_waiting">等待中</string>
+    <string name="journal_error">失败</string>
+    <string name="journal_filter_saved_count">已保存 (%1$d)</string>
+    <string name="journal_filter_waiting_count">等待中 (%1$d)</string>
+    <string name="journal_filter_error_count">失败 (%1$d)</string>
+    <string name="journal_retry_failed">重试失败项</string>
+    <string name="journal_selection_count">已选 %1$d 项</string>
+    <string name="journal_select_all">全选</string>
+    <string name="journal_upload_selected">批量上传</string>
+    <string name="journal_menu_free_space">释放已备份空间</string>
+    <string name="journal_menu_reset_history">重置同步记录</string>
+    <string name="journal_reset_title">重置同步状态记录？</string>
+    <string name="journal_reset_message">本地所有媒体的同步状态将重置为“等待中”，便于更换服务器后重新全量备份。绝不会删除手机上的任何照片。</string>
+    <string name="journal_reset_done">同步记录已重置为等待状态。</string>
+    <string name="free_space_title">安全释放手机空间</string>
+    <string name="free_space_none">当前没有可清理的“已保存”媒体。</string>
+    <string name="free_space_confirm_message">共检测到 %1$d 项已安全备份的媒体（可释放约 %2$s）。Android 11 及以上系统将在你二次确认后移入系统回收站（30 天内可找回）。请确认服务器文件完整无误后再操作。</string>
+    <string name="free_space_action">移入回收站 / 释放空间</string>
+    <string name="free_space_done">已成功释放 %1$d 项已备份媒体。</string>
+    <string name="free_space_cancelled">已取消空间释放。</string>
+    <string name="journal_empty_title">暂无符合条件的媒体记录</string>
+    <string name="journal_empty_desc">可切换上方状态筛选、清空搜索词，或下拉刷新重新扫描相册。</string>
+    <string name="journal_no_permission_title">需要相册访问权限</string>
+    <string name="journal_no_permission_desc">授权后即可查看设备照片列表并执行手动备份。</string>
+    <string name="journal_unknown_file">未知文件</string>
+    <string name="journal_video_badge">视频</string>
+    <string name="manual_backup_title">媒体详情与手动备份</string>
+    <string name="manual_backup_message">文件：%1$s\n目录：%2$s\n大小：%3$s\n状态：%4$s</string>
+    <string name="manual_backup_message_with_error">文件：%1$s\n目录：%2$s\n大小：%3$s\n状态：%4$s\n最近错误：%5$s</string>
+    <string name="manual_backup_action">立即上传</string>
+
+    <!-- Share Direct Upload -->
+    <string name="share_dialog_title">分享直传备份</string>
+    <string name="share_uploading_status">正在上传第 %1$d/%2$d 项：%3$s</string>
+    <string name="share_finished_success">已成功上传 %1$d 项媒体到你的服务器。</string>
+    <string name="share_finished_partial">上传结束：成功 %1$d 项，失败 %2$d 项。\n%3$s</string>
+    <string name="share_no_media">未在分享内容中检测到可读的照片或视频。</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_service_name">备份运行状态</string>
+    <string name="notif_channel_service_desc">保持照片自动监听与备份服务在后台稳定运行。</string>
+    <string name="notif_channel_error_name">上传异常提醒</string>
+    <string name="notif_channel_error_desc">当照片上传失败时提醒查看与重试。</string>
+    <string name="notif_service_title">照片即时备份运行中</string>
+    <string name="notif_service_idle">正在监听新拍照片并自动备份。</string>
+    <string name="notif_service_uploading">正在上传 %1$s（%2$d%% · %3$s · 剩余 %4$d 项）</string>
+    <string name="notif_error_title">照片即时备份上传失败</string>
+    <plurals name="notif_failure">
+        <item quantity="other">有 %d 项上传失败，点击进入上传日志查看或重试。</item>
+    </plurals>
+
+    <!-- About & Attribution -->
+    <string name="about_title">关于</string>
+    <string name="about_summary">版本信息、上游开源归属与许可声明</string>
+    <string name="about_edition_badge">基于 PhotoBackup 开源项目 · 浩科社区体验优化版本</string>
+    <string name="about_text">照片即时备份（PhotoBackup）可将本机拍摄的照片与视频直接备份到你自建的 PhotoBackup 服务器、WebDAV NAS 或局域网 SMB 共享文件夹，让你完全掌握照片的存放位置与隐私。</string>
+    <string name="about_upstream_title">上游开源归属</string>
+    <string name="about_upstream_author">原始项目：PhotoBackup（作者 Stéphane Péchard，GPLv2 / GPLv3）</string>
+    <string name="about_upstream_site_label">PhotoBackup 官方项目主页</string>
+    <string name="about_haoke_title">浩科工具站</string>
+    <string name="about_haoke_desc">使用浏览器访问 haoke.org 获取社区优化版本与更新说明</string>
+    <string name="about_check_updates_title">检查浩科版更新</string>
+    <string name="about_check_updates_desc">校验 haoke.org 签名版本通知（无遥测、不强制下载）</string>
+    <string name="update_checking">正在检查浩科版更新…</string>
+    <string name="update_dialog_title">发现浩科版新版本</string>
+    <string name="update_dialog_version">新版本：%1$s</string>
+    <string name="update_notes_empty">暂无更新说明。</string>
+    <string name="update_action_download">前往下载</string>
+    <string name="update_action_version_page">在 haoke.org 查看版本说明页</string>
+    <string name="update_action_later">稍后</string>
+    <string name="update_action_ignore">忽略此版本</string>
+    <string name="update_status_current">当前已是最新浩科优化版。</string>
+    <string name="update_status_none">当前通道暂未发布新版本。</string>
+    <string name="update_status_incompatible">检测到新版本，但暂不兼容当前设备系统或架构。</string>
+    <string name="update_status_error">暂时无法检查更新，请检查网络后稍后重试。</string>
+    <string name="about_open_source_licenses">开源许可证</string>
+    <string name="licenses_dialog_title">开源许可证</string>
+
+    <!-- Common -->
+    <string name="ok">确定</string>
+    <string name="cancel">取消</string>
+    <string name="close">关闭</string>
+    <string name="thumbnail_description">媒体缩略图</string>
+    <string name="error_file_unreadable">无法读取媒体文件</string>
+    <string name="error_no_network">当前无可用网络连接</string>
+    <string name="error_wifi_required">当前未连接 Wi-Fi，等待 Wi-Fi 恢复后上传</string>
+    <string name="error_http_status">服务器返回 HTTP %1$d %2$s</string>
+    <string name="error_too_many_redirects">服务器重定向次数过多</string>
+    <string name="error_invalid_redirect">服务器返回了无效的重定向地址</string>
+    <string name="error_server_not_configured">尚未完成服务器配置</string>
+
+</resources>

@@ -1,0 +1,46 @@
+{
+  "schema": "haoke-android-density-spec-v1",
+  "project": "照片即时备份",
+  "revision": 1,
+  "targetLogicalWidthDp": 360.0,
+  "targetLogicalHeightDp": 640.0,
+  "calibrationRule": "In attachBaseContext(): when shortSidePx >= 480, set densityDpi = Math.round(shortSidePx * 160f / 360.0f) and clamp fontScale in [0.95f, 1.15f].",
+  "backdropBlurNodes": [
+    {
+      "board": "home",
+      "id": "guide_bottom_glass_dock",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 24.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFB8"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F1F5F9CC"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#0F172A1A"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    }
+  ],
+  "shadowNodes": []
+}

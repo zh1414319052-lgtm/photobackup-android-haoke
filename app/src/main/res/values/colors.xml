@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Style C: Soft Tactile 2.5D Ceramic Hardware Craft (Measured from 01_home.jpg) -->
+    <color name="pb_primary">#14726A</color>
+    <color name="pb_primary_light">#1E877E</color>
+    <color name="pb_primary_dark">#0D5750</color>
+    <color name="pb_primary_shadow">#09403B</color>
+    <color name="pb_on_primary">#FFFFFF</color>
+    <color name="pb_primary_container">#D8EFEA</color>
+    <color name="pb_on_primary_container">#0A413C</color>
+
+    <color name="pb_secondary">#5D6661</color>
+    <color name="pb_on_secondary">#FFFFFF</color>
+    <color name="pb_secondary_container">#E8E4DC</color>
+    <color name="pb_on_secondary_container">#232825</color>
+
+    <!-- Warm ceramic canvas, elevated card & sunken well tokens -->
+    <color name="pb_background">#F1EEE8</color>
+    <color name="pb_surface">#FAF8F4</color>
+    <color name="pb_surface_top">#FDFCFA</color>
+    <color name="pb_surface_bottom">#F3EFE8</color>
+    <color name="pb_surface_variant">#ECE8E0</color>
+    <color name="pb_well_bg">#ECE8DF</color>
+    <color name="pb_well_inner_shadow">#D6D1C7</color>
+    <color name="pb_well_bottom_glow">#FFFFFF</color>
+    <color name="pb_card_shadow">#D7D2C8</color>
+    <color name="pb_card_bevel_top">#FFFFFF</color>
+    <color name="pb_outline">#E2DDD3</color>
+    <color name="pb_divider">#E6E2D9</color>
+
+    <!-- Typography ink hierarchy -->
+    <color name="pb_text_primary">#1F2421</color>
+    <color name="pb_text_secondary">#666A64</color>
+    <color name="pb_text_tertiary">#8A8D87</color>
+    <color name="pb_icon_ink">#4A4F4C</color>
+
+    <!-- Semantic status colors -->
+    <color name="pb_status_saved">#1A7F3E</color>
+    <color name="pb_status_saved_bg">#DDF1E3</color>
+    <color name="pb_status_waiting">#B86A08</color>
+    <color name="pb_status_waiting_bg">#F7E8CC</color>
+    <color name="pb_status_error">#C43333</color>
+    <color name="pb_status_error_bg">#F6DFDF</color>
+    <color name="pb_status_paused">#5B605B</color>
+    <color name="pb_status_paused_bg">#E6E2DA</color>
+
+    <color name="pb_switch_track_off">#DAD5CB</color>
+    <color name="pb_switch_thumb">#FFFFFF</color>
+    <color name="pb_switch_thumb_bottom">#ECE8E0</color>
+    <color name="pb_launcher_bg">#14726A</color>
+</resources>

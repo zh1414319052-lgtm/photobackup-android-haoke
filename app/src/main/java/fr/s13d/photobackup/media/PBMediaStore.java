@@ -22,219 +22,505 @@ import android.content.ContentResolver;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.Cursor;
-import android.database.MergeCursor;
 import android.net.Uri;
-import android.preference.PreferenceManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
-import android.support.v4.util.ArrayMap;
 import android.text.TextUtils;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import fr.s13d.photobackup.Log;
 import fr.s13d.photobackup.PBApplication;
 import fr.s13d.photobackup.PBConstants;
 import fr.s13d.photobackup.interfaces.PBMediaStoreInterface;
+import fr.s13d.photobackup.util.PBPermissionHelper;
+import fr.s13d.photobackup.util.PBPreferenceMigrator;
 
-import static android.preference.PreferenceManager.getDefaultSharedPreferences;
-
-
+/**
+ * Thread-safe MediaStore repository supporting Android 5 through Android 15+:
+ * - Uses standard cursor iteration instead of deprecated SQL GROUP BY injection (fixes API 30+ crash & Issue #78)
+ * - Skips IS_PENDING media on API 29+
+ * - Keeps an immutable list snapshot for UI safety and never purges saved states when permissions are missing.
+ */
 public class PBMediaStore {
 
     private static final String LOG_TAG = "PBMediaStore";
-    private static List<PBMedia> mediaList;
-    private static PBSyncMediaStoreTask syncTask;
-    private static final SharedPreferences picturesPreferences = PBApplication.getApp()
-            .getSharedPreferences(PBApplication.PB_MEDIAS_SHARED_PREFS, Context.MODE_PRIVATE);
-    private final List<PBMediaStoreInterface> interfaces = new ArrayList<>();
-    private static final Uri imagesUri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
-    private static final Uri videosUri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
-    private static final String DATE_ADDED_DESC = "date_added DESC";
-    private static final String[] imagesProjection = new String[] { "_id", "_data", "date_added" };
+    private static final String DATE_ADDED_DESC = MediaStore.MediaColumns.DATE_ADDED + " DESC";
 
+    private static final Uri IMAGES_URI = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+    private static final Uri VIDEOS_URI = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
 
-    ////////////////
-    // Life-cycle //
-    ////////////////
-    public void addInterface(PBMediaStoreInterface storeInterface) {
-        interfaces.add(storeInterface);
+    private static final String[] MEDIA_PROJECTION = new String[]{
+            MediaStore.MediaColumns._ID,
+            MediaStore.MediaColumns.DATA,
+            MediaStore.MediaColumns.DISPLAY_NAME,
+            MediaStore.Images.Media.BUCKET_ID,
+            MediaStore.Images.Media.BUCKET_DISPLAY_NAME,
+            MediaStore.MediaColumns.MIME_TYPE,
+            MediaStore.MediaColumns.SIZE,
+            MediaStore.MediaColumns.DATE_ADDED
+    };
+
+    private static final String[] BUCKET_PROJECTION = new String[]{
+            MediaStore.Images.Media.BUCKET_ID,
+            MediaStore.Images.Media.BUCKET_DISPLAY_NAME
+    };
+
+    public static final class BucketInfo {
+        @NonNull
+        public final String id;
+        @NonNull
+        public final String displayName;
+        public final int count;
+
+        public BucketInfo(@NonNull final String id, @NonNull final String displayName, final int count) {
+            this.id = id;
+            this.displayName = displayName;
+            this.count = count;
+        }
     }
 
+    public static final class MediaCounts {
+        public final int saved;
+        public final int waiting;
+        public final int error;
+        public final long savedBytes;
 
-    public void removeInterface(PBMediaStoreInterface storeInterface) {
-        interfaces.remove(storeInterface);
+        public MediaCounts(final int saved, final int waiting, final int error, final long savedBytes) {
+            this.saved = saved;
+            this.waiting = waiting;
+            this.error = error;
+            this.savedBytes = Math.max(0L, savedBytes);
+        }
+
+        public int total() {
+            return saved + waiting + error;
+        }
     }
 
+    private final Context appContext;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final CopyOnWriteArraySet<PBMediaStoreInterface> listeners = new CopyOnWriteArraySet<>();
+    private volatile List<PBMedia> mediaSnapshot = Collections.emptyList();
 
-    public void close() {
-        if (syncTask != null) {
-            syncTask.cancel(true);
-        }
-        setMediaListToNull();
+    public PBMediaStore(@NonNull final Context context) {
+        this.appContext = context.getApplicationContext();
     }
 
+    public void addInterface(@NonNull final PBMediaStoreInterface listener) {
+        listeners.add(listener);
+    }
 
-    /////////////
-    // Queries //
-    /////////////
-    public PBMedia createMediaForLatestInStore(boolean backupVideos) {
-        final ContentResolver cr = PBApplication.getApp().getContentResolver();
-        final Cursor cursor = cr.query(backupVideos ? videosUri : imagesUri, null, null, null, DATE_ADDED_DESC);
-        if (cursor == null || !cursor.moveToFirst()) {
-            Log.d(LOG_TAG, "Media cursor is null or empty.");
-            closeCursor(cursor);
-			return null;
+    public void removeInterface(@NonNull final PBMediaStoreInterface listener) {
+        listeners.remove(listener);
+    }
+
+    @NonNull
+    public List<PBMedia> getMediaList() {
+        return mediaSnapshot;
+    }
+
+    @Nullable
+    public PBMedia findById(final long mediaId) {
+        for (final PBMedia m : mediaSnapshot) {
+            if (m.getId() == mediaId) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    @NonNull
+    public MediaCounts getCounts() {
+        int saved = 0;
+        int waiting = 0;
+        int error = 0;
+        long savedBytes = 0L;
+        for (final PBMedia m : mediaSnapshot) {
+            switch (m.getState()) {
+                case SYNCED:
+                    saved++;
+                    savedBytes += Math.max(0L, m.getSizeBytes());
+                    break;
+                case ERROR:
+                    error++;
+                    break;
+                case WAITING:
+                default:
+                    waiting++;
+                    break;
+            }
+        }
+        return new MediaCounts(saved, waiting, error, savedBytes);
+    }
+
+    /**
+     * Resets all local sync state and error records back to WAITING without deleting any device files.
+     */
+    public void resetAllSyncStates() {
+        final SharedPreferences statePrefs = appContext.getSharedPreferences(
+                PBApplication.PB_MEDIAS_SHARED_PREFS, Context.MODE_PRIVATE);
+        final SharedPreferences errorPrefs = appContext.getSharedPreferences(
+                PBApplication.PB_MEDIA_ERRORS_SHARED_PREFS, Context.MODE_PRIVATE);
+        statePrefs.edit().clear().apply();
+        errorPrefs.edit().clear().apply();
+        for (final PBMedia m : mediaSnapshot) {
+            m.setState(PBMedia.PBMediaState.WAITING);
+            m.setErrorMessage("");
+        }
+        notifyListenersOnMain();
+    }
+
+    /**
+     * Asynchronously rescans device media matching selected folders and video toggle.
+     */
+    public void sync() {
+        executor.execute(this::syncInternal);
+    }
+
+    private void syncInternal() {
+        final SharedPreferences defaultPrefs = PBPreferenceMigrator.getDefaultPrefs(appContext);
+        final boolean backupVideos = defaultPrefs.getBoolean(PBConstants.PREF_MEDIA_BACKUP_VIDEO, false);
+
+        if (!PBPermissionHelper.hasAnyMediaAccess(appContext, false)) {
+            Log.d(LOG_TAG, "Skipping media sync: no media permission yet");
+            mediaSnapshot = Collections.emptyList();
+            notifyListenersOnMain();
+            return;
         }
 
-        final int bucketId = cursor.getColumnIndex(MediaStore.Images.Media.BUCKET_ID);
-        if (!backupVideos && !isBucketSelected(cursor.getString(bucketId))) {
-            Log.d(LOG_TAG, "Media not in selected buckets.");
-            closeCursor(cursor);
-			return null;
+        final Set<String> selectedBuckets = getSelectedBuckets(defaultPrefs);
+        final List<PBMedia> scanned = new ArrayList<>();
+        final Set<String> seenIds = new HashSet<>();
+        boolean querySucceeded = false;
+
+        if (queryIntoList(IMAGES_URI, false, selectedBuckets, scanned, seenIds)) {
+            querySucceeded = true;
+        }
+        if (backupVideos && PBPermissionHelper.hasAnyMediaAccess(appContext, true)) {
+            if (queryIntoList(VIDEOS_URI, true, selectedBuckets, scanned, seenIds)) {
+                querySucceeded = true;
+            }
         }
 
-        final PBMedia media = new PBMedia(cursor);
+        Collections.sort(scanned, (a, b) -> Long.compare(b.getDateAdded(), a.getDateAdded()));
+        mediaSnapshot = Collections.unmodifiableList(scanned);
+
+        // Only prune orphaned preference entries when scanning ALL folders succeeded cleanly;
+        // never delete saved history when permission is denied or user temporarily filters folders!
+        if (querySucceeded && selectedBuckets.isEmpty()) {
+            pruneDeletedMediaPrefs(seenIds);
+        }
+
+        notifyListenersOnMain();
+    }
+
+    private boolean queryIntoList(@NonNull final Uri uri,
+                                  final boolean isVideo,
+                                  @NonNull final Set<String> selectedBuckets,
+                                  @NonNull final List<PBMedia> target,
+                                  @NonNull final Set<String> seenIds) {
+        final ContentResolver cr = appContext.getContentResolver();
+        final QuerySelection selection = buildSelection(selectedBuckets);
+        Cursor cursor = null;
         try {
-            String stateString = picturesPreferences.getString(String.valueOf(media.getId()), PBMedia.PBMediaState.WAITING.name());
-            media.setState(PBMedia.PBMediaState.valueOf(stateString));
-        } catch (Exception e) {
-            Log.e(LOG_TAG, e);
+            cursor = cr.query(uri, MEDIA_PROJECTION, selection.where, selection.args, DATE_ADDED_DESC);
+            if (cursor == null) {
+                return false;
+            }
+            while (cursor.moveToNext()) {
+                final PBMedia media = new PBMedia(appContext, cursor, isVideo);
+                target.add(media);
+                seenIds.add(media.getPreferenceKey());
+            }
+            return true;
+        } catch (SecurityException | IllegalArgumentException e) {
+            Log.w(LOG_TAG, e);
+            return false;
+        } finally {
+            closeCursor(cursor);
         }
-        closeCursor(cursor);
-
-        return media;
     }
 
-
-    Cursor getAllMediasCursor() {
-        String where = null;
-        final SharedPreferences prefs = getDefaultSharedPreferences(PBApplication.getApp());
-        final Set<String> bucketIds = prefs.getStringSet(PBConstants.PREF_PICTURE_FOLDER_LIST, null);
-        if (bucketIds != null && !bucketIds.isEmpty()) {
-            final String bucketString = TextUtils.join(", ", bucketIds);
-            where = "bucket_id in (" + bucketString + ")";
+    private void pruneDeletedMediaPrefs(@NonNull final Set<String> activeKeys) {
+        final SharedPreferences statePrefs = appContext.getSharedPreferences(
+                PBApplication.PB_MEDIAS_SHARED_PREFS, Context.MODE_PRIVATE);
+        final SharedPreferences errorPrefs = appContext.getSharedPreferences(
+                PBApplication.PB_MEDIA_ERRORS_SHARED_PREFS, Context.MODE_PRIVATE);
+        final Map<String, ?> existing = statePrefs.getAll();
+        if (existing.isEmpty()) {
+            return;
         }
-
-        final boolean backupVideos = prefs.getBoolean(PBConstants.PREF_MEDIA_BACKUP_VIDEO, false);
-        final ContentResolver cr = PBApplication.getApp().getContentResolver();
-        final Cursor[] cursors = new Cursor[backupVideos ? 2 : 1];
-        cursors[0] = cr.query(imagesUri, imagesProjection, where, null, DATE_ADDED_DESC);
-        if (backupVideos) {
-            cursors[1] = cr.query(videosUri, imagesProjection, where, null, DATE_ADDED_DESC);
+        final SharedPreferences.Editor stateEditor = statePrefs.edit();
+        final SharedPreferences.Editor errorEditor = errorPrefs.edit();
+        boolean changed = false;
+        for (final String key : existing.keySet()) {
+            if (!activeKeys.contains(key)) {
+                stateEditor.remove(key);
+                errorEditor.remove(key);
+                changed = true;
+            }
         }
-        if (cursors[0] == null) {
-            Log.d(LOG_TAG, "Media cursor is null.");
+        if (changed) {
+            stateEditor.apply();
+            errorEditor.apply();
+        }
+    }
+
+    /**
+     * Queries a specific changed media URI (Android 10+ ContentObserver) or falls back
+     * to the newest non-pending item in the given collection (images or videos).
+     */
+    @Nullable
+    public PBMedia resolveLatestChangedMedia(@Nullable final Uri changedUri, final boolean isVideo) {
+        final SharedPreferences prefs = PBPreferenceMigrator.getDefaultPrefs(appContext);
+        final Set<String> selectedBuckets = getSelectedBuckets(prefs);
+        final ContentResolver cr = appContext.getContentResolver();
+
+        PBMedia found = null;
+        if (changedUri != null && hasNumericLastSegment(changedUri)) {
+            found = querySingleUri(cr, changedUri, isVideo);
+        }
+        if (found == null) {
+            final Uri collection = isVideo ? VIDEOS_URI : IMAGES_URI;
+            found = queryNewestInCollection(cr, collection, isVideo);
+        }
+        if (found == null) {
+            return null;
+        }
+        if (!selectedBuckets.isEmpty() && !selectedBuckets.contains(found.getBucketId())) {
+            Log.d(LOG_TAG, "Skipping media outside selected buckets: " + found.getBucketName());
             return null;
         }
 
-        return new MergeCursor(cursors);
+        upsertIntoSnapshot(found);
+        return found;
     }
 
-
-    private boolean isBucketSelected(final String requestedBucketId) {
-        Log.d(LOG_TAG, "Checking if bucket " + requestedBucketId + " is selected by user.");
-        final SharedPreferences prefs = getDefaultSharedPreferences(PBApplication.getApp());
-        final Set<String> bucketSet = prefs.getStringSet(PBConstants.PREF_PICTURE_FOLDER_LIST, null);
-        return bucketSet != null && bucketSet.contains(requestedBucketId);
-    }
-
-
-    private void getBucketData(final ArrayMap<String, String> bucketNamesList, final String buckedId, final String buckedName) {
-
-        // We want to group the images by bucket names. We abuse the
-        // "WHERE" parameter to insert a "GROUP BY" clause into the SQL statement.
-        // The template for "WHERE" parameter is like:
-        //    SELECT ... FROM ... WHERE (%s)
-        // and we make it look like:
-        //    SELECT ... FROM ... WHERE (1) GROUP BY (2)
-        // The "(1)" means true. The "(2)" means the second columns specified in projection.
-        // Note that because there is a ")" in the template, we use "(2" to match it.
-        final String[] projection = { buckedId, buckedName, "count(*) as media_count" };
-        final String groupBy = "1) GROUP BY (2";
-        final Cursor cursor = PBApplication.getApp().getContentResolver().query(imagesUri, projection, groupBy, null, "media_count desc");
-
-        if (cursor != null && cursor.moveToFirst()) {
-            String name;
-            String id;
-            String count;
-            final int bucketIdColumn = cursor.getColumnIndex(buckedId);
-            final int bucketNameColumn = cursor.getColumnIndex(buckedName);
-            final int bucketCountColumn = cursor.getColumnIndex("media_count");
-            do {
-                id = cursor.getString(bucketIdColumn);
-                name = cursor.getString(bucketNameColumn);
-                count = cursor.getString(bucketCountColumn);
-                bucketNamesList.put(id, name + " (" + count + ")");
-            } while (cursor.moveToNext());
+    @Nullable
+    private PBMedia querySingleUri(@NonNull final ContentResolver cr,
+                                   @NonNull final Uri itemUri,
+                                   final boolean isVideo) {
+        final String where = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+                ? MediaStore.MediaColumns.IS_PENDING + " = 0"
+                : null;
+        Cursor cursor = null;
+        try {
+            cursor = cr.query(itemUri, MEDIA_PROJECTION, where, null, null);
+            if (cursor != null && cursor.moveToFirst()) {
+                return new PBMedia(appContext, cursor, isVideo);
+            }
+        } catch (Exception e) {
+            Log.w(LOG_TAG, e);
+        } finally {
+            closeCursor(cursor);
         }
-        closeCursor(cursor);
-
-        Log.d(LOG_TAG, bucketNamesList.toString());
+        return null;
     }
 
+    @Nullable
+    private PBMedia queryNewestInCollection(@NonNull final ContentResolver cr,
+                                            @NonNull final Uri collectionUri,
+                                            final boolean isVideo) {
+        final String where = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+                ? MediaStore.MediaColumns.IS_PENDING + " = 0"
+                : null;
+        Cursor cursor = null;
+        try {
+            cursor = cr.query(collectionUri, MEDIA_PROJECTION, where, null, DATE_ADDED_DESC);
+            if (cursor != null && cursor.moveToFirst()) {
+                return new PBMedia(appContext, cursor, isVideo);
+            }
+        } catch (Exception e) {
+            Log.w(LOG_TAG, e);
+        } finally {
+            closeCursor(cursor);
+        }
+        return null;
+    }
+
+    private void upsertIntoSnapshot(@NonNull final PBMedia fresh) {
+        final List<PBMedia> current = mediaSnapshot;
+        final List<PBMedia> updated = new ArrayList<>(current.size() + 1);
+        updated.add(fresh);
+        for (final PBMedia existing : current) {
+            if (existing.getId() != fresh.getId()) {
+                updated.add(existing);
+            }
+        }
+        mediaSnapshot = Collections.unmodifiableList(updated);
+        notifyListenersOnMain();
+    }
 
     /**
-     * @return list of device media bucket names
+     * Safely scans all image (and optionally video) folders without SQL GROUP BY injection.
+     * Fixes API 30+ IllegalArgumentException crash and upstream Issue #78.
      */
-    public ArrayMap<String, String> getBucketData() {
-        final ArrayMap<String, String> bucketNames = new ArrayMap<>();
-        getBucketData(bucketNames, MediaStore.Images.ImageColumns.BUCKET_ID, MediaStore.Images.ImageColumns.BUCKET_DISPLAY_NAME);
+    @NonNull
+    public List<BucketInfo> loadBucketList() {
+        final SharedPreferences prefs = PBPreferenceMigrator.getDefaultPrefs(appContext);
+        final boolean backupVideos = prefs.getBoolean(PBConstants.PREF_MEDIA_BACKUP_VIDEO, false);
 
-        final SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(PBApplication.getApp());
-        final boolean backupVideos = sp.getBoolean(PBConstants.PREF_MEDIA_BACKUP_VIDEO, false);
-        if (backupVideos) {
-            getBucketData(bucketNames, MediaStore.Video.VideoColumns.BUCKET_ID, MediaStore.Video.VideoColumns.BUCKET_DISPLAY_NAME);
+        final Map<String, String> idToName = new HashMap<>();
+        final Map<String, Integer> idToCount = new HashMap<>();
+
+        if (PBPermissionHelper.hasAnyMediaAccess(appContext, false)) {
+            accumulateBuckets(IMAGES_URI, idToName, idToCount);
         }
-        return bucketNames;
+        if (backupVideos && PBPermissionHelper.hasAnyMediaAccess(appContext, true)) {
+            accumulateBuckets(VIDEOS_URI, idToName, idToCount);
+        }
+
+        final List<BucketInfo> result = new ArrayList<>(idToCount.size());
+        for (final Map.Entry<String, Integer> entry : idToCount.entrySet()) {
+            final String id = entry.getKey();
+            final String name = idToName.get(id);
+            result.add(new BucketInfo(id, (name != null && !name.isEmpty()) ? name : id, entry.getValue()));
+        }
+        Collections.sort(result, new Comparator<BucketInfo>() {
+            @Override
+            public int compare(final BucketInfo a, final BucketInfo b) {
+                final int cmp = Integer.compare(b.count, a.count);
+                return cmp != 0 ? cmp : a.displayName.compareToIgnoreCase(b.displayName);
+            }
+        });
+        return result;
     }
 
+    private void accumulateBuckets(@NonNull final Uri collectionUri,
+                                   @NonNull final Map<String, String> idToName,
+                                   @NonNull final Map<String, Integer> idToCount) {
+        final ContentResolver cr = appContext.getContentResolver();
+        final String where = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+                ? MediaStore.MediaColumns.IS_PENDING + " = 0"
+                : null;
+        Cursor cursor = null;
+        try {
+            cursor = cr.query(collectionUri, BUCKET_PROJECTION, where, null, null);
+            if (cursor == null) {
+                return;
+            }
+            final int idIdx = cursor.getColumnIndex(MediaStore.Images.Media.BUCKET_ID);
+            final int nameIdx = cursor.getColumnIndex(MediaStore.Images.Media.BUCKET_DISPLAY_NAME);
+            if (idIdx < 0) {
+                return;
+            }
+            while (cursor.moveToNext()) {
+                final String bucketId = cursor.getString(idIdx);
+                if (bucketId == null || bucketId.isEmpty()) {
+                    continue;
+                }
+                final String bucketName = (nameIdx >= 0) ? cursor.getString(nameIdx) : null;
+                if (!idToName.containsKey(bucketId) && bucketName != null && !bucketName.trim().isEmpty()) {
+                    idToName.put(bucketId, bucketName.trim());
+                }
+                final Integer prev = idToCount.get(bucketId);
+                idToCount.put(bucketId, (prev == null ? 0 : prev) + 1);
+            }
+        } catch (SecurityException | IllegalArgumentException e) {
+            Log.w(LOG_TAG, e);
+        } finally {
+            closeCursor(cursor);
+        }
+    }
 
-    private void closeCursor(Cursor cursor) {
+    @NonNull
+    private static Set<String> getSelectedBuckets(@NonNull final SharedPreferences prefs) {
+        final Set<String> raw = prefs.getStringSet(PBConstants.PREF_PICTURE_FOLDER_LIST, null);
+        if (raw == null || raw.isEmpty()) {
+            return Collections.emptySet();
+        }
+        final Set<String> copy = new HashSet<>();
+        for (final String s : raw) {
+            if (s != null && !s.trim().isEmpty()) {
+                copy.add(s.trim());
+            }
+        }
+        return copy;
+    }
+
+    private static final class QuerySelection {
+        @Nullable
+        final String where;
+        @Nullable
+        final String[] args;
+
+        QuerySelection(@Nullable final String where, @Nullable final String[] args) {
+            this.where = where;
+            this.args = args;
+        }
+    }
+
+    @NonNull
+    private static QuerySelection buildSelection(@NonNull final Set<String> selectedBuckets) {
+        final List<String> clauses = new ArrayList<>();
+        final List<String> args = new ArrayList<>();
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            clauses.add(MediaStore.MediaColumns.IS_PENDING + " = 0");
+        }
+        if (!selectedBuckets.isEmpty()) {
+            final StringBuilder placeholders = new StringBuilder();
+            int i = 0;
+            for (final String bucketId : selectedBuckets) {
+                if (i > 0) {
+                    placeholders.append(',');
+                }
+                placeholders.append('?');
+                args.add(bucketId);
+                i++;
+            }
+            clauses.add(MediaStore.Images.Media.BUCKET_ID + " IN (" + placeholders + ")");
+        }
+
+        if (clauses.isEmpty()) {
+            return new QuerySelection(null, null);
+        }
+        final String where = TextUtils.join(" AND ", clauses);
+        final String[] argArray = args.isEmpty() ? null : args.toArray(new String[0]);
+        return new QuerySelection(where, argArray);
+    }
+
+    private static boolean hasNumericLastSegment(@NonNull final Uri uri) {
+        final String last = uri.getLastPathSegment();
+        if (last == null || last.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < last.length(); i++) {
+            if (!Character.isDigit(last.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void notifyListenersOnMain() {
+        mainHandler.post(() -> {
+            for (final PBMediaStoreInterface listener : listeners) {
+                listener.onSyncMediaStoreTaskPostExecute();
+            }
+        });
+    }
+
+    private static void closeCursor(@Nullable final Cursor cursor) {
         if (cursor != null && !cursor.isClosed()) {
             cursor.close();
         }
     }
-
-
-    /////////////////////////////////
-    // Synchronize the media store //
-    /////////////////////////////////
-    public void sync() {
-        if (syncTask != null) {
-            syncTask.cancel(true);
-        }
-
-        setSyncTask(new PBSyncMediaStoreTask());
-        syncTask.execute();
-        Log.i(LOG_TAG, "Start SyncMediaStoreTask");
-    }
-
-
-    void onPostSync() {
-        for(PBMediaStoreInterface storeInterface : interfaces) {
-            storeInterface.onSyncMediaStoreTaskPostExecute();
-        }
-        Log.i(LOG_TAG, "Stop PBSyncMediaStoreTask");
-    }
-
-
-    //////////////////
-    // Lazy loaders //
-    //////////////////
-    public List<PBMedia> getMediaList() {
-        if (mediaList == null) {
-            setMediaList(new ArrayList<PBMedia>());
-        }
-        return mediaList;
-    }
-
-
-    ////////////////////
-    // Static setters //
-    ////////////////////
-    private static void setMediaListToNull(){ mediaList = null; }
-    private static void setSyncTask(PBSyncMediaStoreTask syncTask) { PBMediaStore.syncTask = syncTask; }
-    private static void setMediaList(List<PBMedia> mediaList) { PBMediaStore.mediaList = mediaList; }
 }

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Deep pine-teal tactile base drop shadow -->
+    <item android:top="3dp" android:left="1dp" android:right="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <solid android:color="@color/pb_primary_shadow" />
+        </shape>
+    </item>
+    <!-- Subtle luminous top bevel rim -->
+    <item android:bottom="3dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <solid android:color="#4DFFFFFF" />
+        </shape>
+    </item>
+    <!-- Sculpted 2.5D pine-teal squircle tile -->
+    <item android:top="1.5dp" android:left="1dp" android:right="1dp" android:bottom="3dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="18.5dp" />
+            <gradient
+                android:angle="270"
+                android:startColor="#24948B"
+                android:centerColor="#14726A"
+                android:endColor="#0C544E" />
+        </shape>
+    </item>
+</layer-list>

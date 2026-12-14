@@ -1,0 +1,125 @@
+{
+  "format": "haoke-ui-design",
+  "version": 1,
+  "project": "76795fb3-489b-45b8-a796-66cdb14c799a",
+  "name": "照片即时备份",
+  "revision": 1,
+  "source": "/Volumes/HP_P500/gemini/work/PhotoBackup/design/photobackup_style_c.haoke-ui.json",
+  "font": {
+    "family": "Noto Sans SC",
+    "path": "/Users/zh/.claude/skills/ui-design-prompts/assets/local-design/NotoSansSC-VF.ttf",
+    "license": "SIL OFL 1.1; commercial use allowed",
+    "licensePath": "/Users/zh/.claude/skills/ui-design-prompts/assets/local-design/NotoSansSC-OFL.txt"
+  },
+  "tokens": {
+    "bg_canvas": "#F8FAFC",
+    "text_primary": "#0F172A",
+    "text_secondary": "#475569",
+    "accent_primary": "#1C7A72",
+    "accent_secondary": "#659D97",
+    "glass_tint_top": "#FFFFFFB8",
+    "glass_tint_bottom": "#F1F5F9CC",
+    "glass_stroke_top": "#FFFFFFCC",
+    "glass_stroke_bottom": "#0F172A1A",
+    "glass_blur_dp": 18
+  },
+  "boards": [
+    {
+      "board": {
+        "id": "home",
+        "name": "照片即时备份",
+        "width": 360.0,
+        "height": 640.0,
+        "unit": "dp",
+        "scale": 1,
+        "code": null,
+        "state": "ref:01_home.jpg (756x1344 -> 360.0x640.0dp)"
+      },
+      "objects": [
+        {
+          "id": "ref_underlay",
+          "type": "image",
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 360.0,
+            "height": 640.0
+          },
+          "parentId": null,
+          "sourceId": "ref_underlay",
+          "instancePath": [],
+          "code": "reference_underlay_hide_before_final_export",
+          "state": "",
+          "tokens": {},
+          "hidden": false,
+          "locked": true,
+          "opacity": 0.35,
+          "image": {
+            "width": 720,
+            "height": 1280,
+            "format": "jpeg",
+            "editableText": false
+          },
+          "editableText": false
+        },
+        {
+          "id": "guide_bottom_glass_dock",
+          "type": "rect",
+          "bounds": {
+            "x": 12,
+            "y": 409.6,
+            "width": 336.0,
+            "height": 153.6
+          },
+          "parentId": null,
+          "sourceId": "guide_bottom_glass_dock",
+          "instancePath": [],
+          "code": "guide_frosted_glass_dock",
+          "state": "",
+          "tokens": {},
+          "hidden": false,
+          "locked": false,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180.0,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#FFFFFFB8"
+              },
+              {
+                "offset": 1.0,
+                "color": "#F1F5F9CC"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180.0,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#FFFFFFCC"
+              },
+              {
+                "offset": 1.0,
+                "color": "#0F172A1A"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "radius": 24,
+          "opacity": 1,
+          "backdropBlur": 18
+        }
+      ],
+      "warnings": [],
+      "font": {
+        "family": "Noto Sans SC",
+        "path": "/Users/zh/.claude/skills/ui-design-prompts/assets/local-design/NotoSansSC-VF.ttf",
+        "license": "SIL OFL 1.1; commercial use allowed",
+        "licensePath": "/Users/zh/.claude/skills/ui-design-prompts/assets/local-design/NotoSansSC-OFL.txt"
+      }
+    }
+  ]
+}

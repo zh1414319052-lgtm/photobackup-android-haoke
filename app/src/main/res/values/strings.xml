@@ -1,64 +1,262 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- App Identity -->
     <string name="app_name">PhotoBackup</string>
-    <string name="app_version">PhotoBackup version %1$s</string>
+    <string name="app_version">Version %1$s (%2$d)</string>
+    <string name="share_receive_label">Back up with PhotoBackup</string>
 
-    <string name="service_title">Service</string>
-    <string name="service_state_running">PhotoBackup is running.</string>
-    <string name="service_state_not_running">PhotoBackup is not running.</string>
+    <!-- Main Dashboard -->
+    <string name="service_title">Auto backup service</string>
+    <string name="service_state_running">Running</string>
+    <string name="service_state_not_running">Paused</string>
+    <string name="service_desc_running">Watching selected folders and backing up photos automatically.</string>
+    <string name="service_desc_not_running">Turn on to watch new photos and back them up to your server.</string>
+    <string name="server_not_configured">Server not configured yet</string>
+    <string name="server_connected_summary">[%1$s] %2$s · %3$s</string>
+    <string name="backup_volume_summary">Backed up %1$d items · %2$s</string>
+    <string name="upload_progress_detail">%1$d%% · %2$s · %3$d left</string>
+    <string name="action_open_journal">Upload journal</string>
+    <string name="action_upload_all">Upload all</string>
+    <string name="action_configure_server">Configure</string>
 
-    <string name="server_pref_title">Configure a server</string>
-    <string name="server_pref_summary">No server</string>
-    <string name="server_url_title">Address</string>
-    <string name="server_url_summary">The address of the server.</string>
-    <string name="server_password_title">Password</string>
-    <string name="server_password_summary">The password of the server.</string>
-    <string name="server_password_summary_set">The password is set.</string>
+    <!-- Settings Sections -->
+    <string name="section_server_and_network">Server &amp; Network</string>
+    <string name="section_media_scope">Media &amp; Folders</string>
+    <string name="section_power_and_filters">Power &amp; File Filters</string>
+    <string name="section_info">Journal &amp; About</string>
 
-    <string name="only_wifi_title">Backup</string>
-    <string name="only_wifi">Over Wi-Fi only</string>
-    <string name="not_only_wifi">Over Wi-Fi or mobile network</string>
-    <string name="only_wifi_default">@string/only_wifi</string>
+    <!-- Backends & Server Settings -->
+    <string name="backend_photobackup">PhotoBackup</string>
+    <string name="backend_webdav">WebDAV</string>
+    <string name="backend_smb">SMB Share</string>
+    <string name="server_backend_label">Storage backend</string>
+    <string name="server_pref_title">Server configuration</string>
+    <string name="server_pref_summary">Tap to set PhotoBackup, WebDAV or SMB share</string>
+    <string name="server_url_title">Primary address (LAN preferred)</string>
+    <string name="server_url_hint">https://192.168.1.10:8420</string>
+    <string name="server_url_summary">Full HTTP/HTTPS URL of your PhotoBackup server.</string>
+    <string name="server_webdav_url_hint">https://nas.local:5006/dav/Photos</string>
+    <string name="server_webdav_url_summary">Target WebDAV folder URL (Synology, fnOS, Alist, Nextcloud, etc.).</string>
+    <string name="server_fallback_url_title">Fallback address (optional remote URL)</string>
+    <string name="server_fallback_url_hint">https://photos.example.com</string>
+    <string name="server_fallback_url_summary">Automatically used when the primary LAN address is unreachable.</string>
+    <string name="server_password_title">Server password</string>
+    <string name="server_password_hint">Enter server password</string>
+    <string name="server_password_hint_keep">Leave blank to keep current password</string>
+    <string name="server_password_summary">Not set</string>
+    <string name="server_password_summary_set">Password saved (SHA-512 hash stored locally)</string>
+    <string name="server_account_username">Username</string>
+    <string name="server_account_password">Password</string>
+    <string name="server_account_optional_hint">Leave blank for anonymous / guest access</string>
+    <string name="server_smb_host_title">Primary SMB host / IP</string>
+    <string name="server_smb_host_hint">192.168.1.100</string>
+    <string name="server_smb_fallback_host_title">Fallback SMB host / IP (optional)</string>
+    <string name="server_smb_port_title">Port (default 445)</string>
+    <string name="server_smb_share_title">Shared folder name</string>
+    <string name="server_smb_share_hint">Photos</string>
+    <string name="server_smb_path_title">Subfolder path (optional)</string>
+    <string name="server_smb_path_hint">PhoneBackup</string>
+    <string name="server_smb_domain_title">Domain / Workgroup (optional)</string>
+    <string name="server_organize_by_date_title">Organize into YYYY/MM subfolders</string>
+    <string name="server_organize_by_date_desc">Store uploaded files into year/month folders on WebDAV or SMB.</string>
+    <string name="server_basic_auth_section">HTTP Basic Authentication</string>
+    <string name="server_basic_auth_switch">Enable HTTP Basic Auth</string>
+    <string name="server_basic_auth_desc">Send Basic Authorization header for reverse-proxied servers.</string>
+    <string name="server_basic_auth_login">Username</string>
+    <string name="server_basic_auth_pass">Basic Auth password</string>
+    <string name="server_self_signed_title">Trust self-signed HTTPS certificates</string>
+    <string name="server_self_signed_desc">Only enable for your own trusted LAN server using a self-signed certificate.</string>
+    <string name="server_test_button">Test connection</string>
+    <string name="server_save_button">Save settings</string>
+    <string name="server_testing">Testing connection…</string>
+    <string name="server_saved_toast">Server settings saved.</string>
+    <string name="server_test_via_fallback">Verified via fallback address!</string>
 
-    <string name="only_recent_upload_title">Pictures to upload</string>
-    <string name="only_recent_upload">Newly taken only</string>
-    <string name="not_only_recent_upload">All pictures of the device</string>
-    <string name="only_recent_upload_default">@string/only_recent_upload</string>
+    <!-- QR Config & Beginner Setup Guide -->
+    <string name="action_scan_qr">Scan QR</string>
+    <string name="action_export_qr">Share QR</string>
+    <string name="action_setup_guide">Setup guide</string>
+    <string name="qr_scan_prompt">Align a PhotoBackup configuration QR code inside the frame</string>
+    <string name="qr_import_success">Configuration imported from QR code. Review and save.</string>
+    <string name="qr_import_invalid">Unrecognized QR code. Expected a PhotoBackup JSON or photobackup://config URI.</string>
+    <string name="qr_scan_from_image">Import from image</string>
+    <string name="qr_export_title">Server configuration QR code</string>
+    <string name="qr_export_desc">Scan this QR code on another device to fill in server settings quickly. Passwords are excluded by default for safety.</string>
+    <string name="qr_export_include_creds">Include passwords/hash in QR (use only in private)</string>
+    <string name="qr_generate_failed">Unable to generate QR code.</string>
+    <string name="guide_dialog_title">Quick Server Setup Guide</string>
+    <string name="guide_copy_command">Copy command</string>
+    <string name="guide_copied_toast">Copied to clipboard.</string>
+    <string name="guide_photobackup_body">PhotoBackup Server (Docker / Go):\n1. Run on your PC, NAS or Raspberry Pi:\ndocker run -d -p 8420:8420 -v /your/photos:/photos -e PHOTOBACKUP_PASSWORD=yourpass photobackup/server\n\n2. Fill http://&lt;LAN-IP&gt;:8420 and the same password above, then tap Test connection.</string>
+    <string name="guide_webdav_body">WebDAV Server (Synology / fnOS / Alist / Rclone):\n1. Enable WebDAV in your NAS or run:\nrclone serve webdav /your/photos --addr :8080 --user admin --pass 123456\n\n2. Enter http://&lt;LAN-IP&gt;:8080/ and your username/password above.</string>
+    <string name="guide_smb_body">SMB Shared Folder (Windows / macOS / NAS):\n1. Right-click a folder on Windows -> Properties -> Sharing -> Share, or enable File Sharing (SMB) on macOS / NAS.\n2. Enter the computer LAN IP (e.g. 192.168.1.100), Share name, and login credentials.\n3. Both phone and computer must be on the same LAN (or VPN/Tailscale).</string>
 
-    <string name="toast_urisyntaxexception">The server address is invalid!</string>
-    <string name="toast_serverpassempty">The password cannot be empty!</string>
-    <string name="toast_configuration_ok">Server configuration is valid, great!</string>
-    <string name="toast_configuration_ko">Server test failed, please verify your configuration.</string>
-    <string name="toast_permission_not_granted">PhotoBackup cannot work properly without the permission to read your pictures.</string>
-    <string name="toast_upload_all">Started to upload all pictures.</string>
+    <!-- Network Policy & Home Wi-Fi SSID -->
+    <string name="only_wifi_title">Network policy</string>
+    <string name="only_wifi">Wi-Fi only</string>
+    <string name="not_only_wifi">Wi-Fi or mobile network</string>
+    <string name="home_wifi_title">Allowed home Wi-Fi (SSID)</string>
+    <string name="home_wifi_any_summary">Any Wi-Fi network (no SSID restriction)</string>
+    <string name="home_wifi_restricted_summary">Auto backup only on: %1$s</string>
+    <string name="home_wifi_dialog_desc">Enter one or more Wi-Fi names separated by commas. Auto backup will quietly wait outside these networks. Leave empty for any Wi-Fi.</string>
+    <string name="home_wifi_input_hint">e.g. Home_5G, Home_WiFi</string>
+    <string name="home_wifi_fill_current">Use current Wi-Fi</string>
+    <string name="home_wifi_current_unavailable">Unable to read current Wi-Fi name. Enable Location and grant location permission, or type the SSID manually.</string>
+    <string name="home_wifi_clear">Allow any Wi-Fi</string>
 
-    <string name="info_conf">Informations</string>
+    <!-- Power Protection & File Filters -->
+    <string name="charging_only_title">Back up only while charging</string>
+    <string name="charging_only_summary_off">Back up on battery or power</string>
+    <string name="charging_only_summary_on">Auto backup waits until charger is connected</string>
+    <string name="low_battery_title">Low battery pause</string>
+    <string name="low_battery_off">Disabled</string>
+    <string name="low_battery_threshold">Pause below %1$d%% (when not charging)</string>
+    <string name="min_size_title">Skip tiny cache images</string>
+    <string name="min_size_off">Disabled (keep all sizes)</string>
+    <string name="min_size_kb">Skip files smaller than %1$d KB</string>
+    <string name="mobile_max_size_title">Mobile data file size limit</string>
+    <string name="mobile_max_size_off">No limit on mobile data</string>
+    <string name="mobile_max_size_mb">Defer files over %1$d MB until Wi-Fi</string>
+
+    <!-- Media Scope -->
+    <string name="only_recent_upload_title">Backup scope</string>
+    <string name="only_recent_upload">Newly taken photos only</string>
+    <string name="not_only_recent_upload">All media in selected folders</string>
+    <string name="folders_to_backup_title">Folders to backup</string>
+    <string name="folders_all_selected_summary">All folders (no specific folder filter)</string>
+    <string name="folders_count_summary">%1$d selected: %2$s</string>
+    <string name="folders_empty_dialog">No photo or video folders found on this device.</string>
+    <string name="folders_select_all">Select all</string>
+    <string name="folders_clear_all">All folders</string>
+    <string name="backup_videos_title">Include videos</string>
+    <string name="backup_videos_summary_off">Photos only</string>
+    <string name="backup_videos_summary_on">Photos and videos</string>
+
+    <!-- Permissions -->
+    <string name="permission_banner_title">Media permission required</string>
+    <string name="permission_banner_desc">Allow access to photos so PhotoBackup can scan folders and back up new shots.</string>
+    <string name="permission_partial_banner_title">Limited photo access enabled</string>
+    <string name="permission_partial_banner_desc">Only selected photos are visible. Grant full access in system settings to back up new photos automatically.</string>
+    <string name="permission_grant_button">Grant access</string>
+    <string name="permission_settings_button">App settings</string>
+    <string name="toast_permission_not_granted">PhotoBackup needs media permission to read and back up your photos.</string>
+    <string name="toast_camera_permission_denied">Camera permission is required to scan QR codes.</string>
+
+    <!-- Toasts & Validation -->
+    <string name="toast_urisyntaxexception">Please enter a valid http:// or https:// address.</string>
+    <string name="toast_serverpassempty">Please set the server password first.</string>
+    <string name="toast_smb_required">Please enter SMB host and shared folder name.</string>
+    <string name="toast_configuration_ok">Server connection verified!</string>
+    <string name="toast_configuration_ko">Server test failed: %1$s</string>
+    <string name="toast_upload_all_started">Queued %1$d items for upload.</string>
+    <string name="toast_upload_all_none">All matching media items are already backed up.</string>
+    <string name="toast_retry_failed_started">Retrying %1$d failed items.</string>
+    <string name="toast_retry_failed_none">No failed items to retry.</string>
+    <string name="toast_service_started">Auto backup service started.</string>
+    <string name="toast_service_stopped">Auto backup service paused.</string>
+    <string name="toast_manual_upload_started">Manual upload started: %1$s</string>
+    <string name="toast_upload_success">Uploaded: %1$s</string>
+    <string name="toast_upload_failed">Upload failed (%1$s): %2$s</string>
+    <string name="toast_server_not_ready">Please complete server configuration first.</string>
+    <string name="toast_open_browser_failed">Unable to open external browser. Visit: %1$s</string>
+
+    <!-- Upload Journal, Multi-Select, Reset & Free Space -->
     <string name="journal_title">Upload journal</string>
-    <string name="journal_noaccess">Launch the service to access the journal.</string>
+    <string name="journal_summary_counts">%1$d saved · %2$d waiting · %3$d failed</string>
+    <string name="journal_summary_empty">Tap to inspect media backup status</string>
+    <string name="journal_search_hint">Search filename or folder…</string>
     <string name="journal_backedup">Saved</string>
     <string name="journal_waiting">Waiting</string>
-    <string name="journal_error">Error</string>
-    <string name="upload_all">Upload all</string>
+    <string name="journal_error">Failed</string>
+    <string name="journal_filter_saved_count">Saved (%1$d)</string>
+    <string name="journal_filter_waiting_count">Waiting (%1$d)</string>
+    <string name="journal_filter_error_count">Failed (%1$d)</string>
+    <string name="journal_retry_failed">Retry failed</string>
+    <string name="journal_selection_count">%1$d selected</string>
+    <string name="journal_select_all">Select all</string>
+    <string name="journal_upload_selected">Upload</string>
+    <string name="journal_menu_free_space">Free up backed-up space</string>
+    <string name="journal_menu_reset_history">Reset sync status</string>
+    <string name="journal_reset_title">Reset sync records?</string>
+    <string name="journal_reset_message">All local backup states will be reset to Waiting so you can re-upload to a new server. No local photos will be deleted.</string>
+    <string name="journal_reset_done">Sync status reset to Waiting.</string>
+    <string name="free_space_title">Free up device space</string>
+    <string name="free_space_none">No backed-up media available to free up.</string>
+    <string name="free_space_confirm_message">Found %1$d backed-up items (%2$s). On Android 11+, they will be moved to the system trash after your OS confirmation. Make sure your server copies are intact.</string>
+    <string name="free_space_action">Move to trash / delete</string>
+    <string name="free_space_done">Freed %1$d backed-up items.</string>
+    <string name="free_space_cancelled">Cleanup cancelled.</string>
+    <string name="journal_empty_title">No media items to show</string>
+    <string name="journal_empty_desc">Try changing filters, search keywords, or pulling down to refresh.</string>
+    <string name="journal_no_permission_title">Media access required</string>
+    <string name="journal_no_permission_desc">Grant photo access to view your media library and upload status.</string>
+    <string name="journal_unknown_file">Unknown file</string>
+    <string name="journal_video_badge">VIDEO</string>
+    <string name="manual_backup_title">Media details</string>
+    <string name="manual_backup_message">File: %1$s\nFolder: %2$s\nSize: %3$s\nStatus: %4$s</string>
+    <string name="manual_backup_message_with_error">File: %1$s\nFolder: %2$s\nSize: %3$s\nStatus: %4$s\nLast error: %5$s</string>
+    <string name="manual_backup_action">Upload now</string>
 
-    <string name="about_title">About</string>
-    <string name="about_text">PhotoBackup for Android backups the pictures of this device
-    on your home server. This way, you are the unique owner and user of your pictures.
-    To install and configure a server, see:</string>
-    <string name="about_open_source_licenses">Open source licenses</string>
+    <!-- Share Direct Upload -->
+    <string name="share_dialog_title">Direct upload</string>
+    <string name="share_uploading_status">Uploading %1$d of %2$d: %3$s</string>
+    <string name="share_finished_success">Successfully uploaded %1$d item(s) to your server.</string>
+    <string name="share_finished_partial">Done: %1$d uploaded, %2$d failed.\n%3$s</string>
+    <string name="share_no_media">No readable photo or video found in shared content.</string>
 
-    <string name="notif_start_text">Your photo is being backed up on your server.</string>
+    <!-- Notifications -->
+    <string name="notif_channel_service_name">Backup service</string>
+    <string name="notif_channel_service_desc">Keeps automatic photo monitoring active in the background.</string>
+    <string name="notif_channel_error_name">Upload alerts</string>
+    <string name="notif_channel_error_desc">Notifies when a photo fails to upload to your server.</string>
+    <string name="notif_service_title">PhotoBackup is active</string>
+    <string name="notif_service_idle">Watching for new photos to back up.</string>
+    <string name="notif_service_uploading">Uploading %1$s (%2$d%% · %3$s · %4$d left)</string>
+    <string name="notif_error_title">PhotoBackup upload failed</string>
     <plurals name="notif_failure">
-        <item quantity="one">%d failure</item>
-        <item quantity="other">%d failures</item>
+        <item quantity="one">%d upload failed. Tap to inspect and retry.</item>
+        <item quantity="other">%d uploads failed. Tap to inspect and retry.</item>
     </plurals>
 
-    <string name="cancel">Cancel</string>
-    <string name="name">Name of the photo</string>
-    <string name="thumbnail_description">Thumbnail of the photo</string>
-    <string name="manual_backup_title">Manual backup</string>
-    <string name="manual_backup_message">Save this picture now!</string>
+    <!-- About & Attribution -->
+    <string name="about_title">About</string>
+    <string name="about_summary">Version info, upstream attribution &amp; open-source licenses</string>
+    <string name="about_edition_badge">Community-enhanced build based on PhotoBackup</string>
+    <string name="about_text">PhotoBackup for Android backs up photos and videos from this device directly to your own PhotoBackup server, WebDAV NAS, or LAN SMB shared folder, so you stay in full control of your files.</string>
+    <string name="about_upstream_title">Upstream Project</string>
+    <string name="about_upstream_author">Original project: PhotoBackup by Stéphane Péchard (GPLv2 / GPLv3)</string>
+    <string name="about_upstream_site_label">Official PhotoBackup website</string>
+    <string name="about_haoke_title">Haoke Tools</string>
+    <string name="about_haoke_desc">Open haoke.org in your browser for community builds and release notes</string>
+    <string name="about_check_updates_title">Check for Haoke updates</string>
+    <string name="about_check_updates_desc">Verify signed version notices from haoke.org (no telemetry)</string>
+    <string name="update_checking">Checking for Haoke updates…</string>
+    <string name="update_dialog_title">Haoke Update Available</string>
+    <string name="update_dialog_version">Version %1$s</string>
+    <string name="update_notes_empty">No release notes provided.</string>
+    <string name="update_action_download">Download</string>
+    <string name="update_action_version_page">View release details on haoke.org</string>
+    <string name="update_action_later">Later</string>
+    <string name="update_action_ignore">Ignore this version</string>
+    <string name="update_status_current">You are already on the latest Haoke release.</string>
+    <string name="update_status_none">No published Haoke update is available yet.</string>
+    <string name="update_status_incompatible">A newer version exists, but it is not compatible with this device.</string>
+    <string name="update_status_error">Unable to check for updates right now. Please try again later.</string>
+    <string name="about_open_source_licenses">Open source licenses</string>
+    <string name="licenses_dialog_title">Open source licenses</string>
 
-    <string name="folders_to_backup_title">Folders to backup</string>
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="thumbnail_description">Media thumbnail</string>
+    <string name="error_file_unreadable">Cannot read media file</string>
+    <string name="error_no_network">No active network connection</string>
+    <string name="error_wifi_required">Waiting for Wi-Fi connection</string>
+    <string name="error_http_status">HTTP %1$d %2$s</string>
+    <string name="error_too_many_redirects">Too many server redirects</string>
+    <string name="error_invalid_redirect">Invalid redirect location from server</string>
+    <string name="error_server_not_configured">Server is not configured</string>
 
 </resources>

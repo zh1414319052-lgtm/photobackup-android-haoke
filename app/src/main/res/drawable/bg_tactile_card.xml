@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Soft warm ambient ceramic bottom shadow -->
+    <item android:top="3dp" android:left="1dp" android:right="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="22dp" />
+            <solid android:color="@color/pb_card_shadow" />
+        </shape>
+    </item>
+    <!-- Top crisp white specular bevel highlight ring -->
+    <item android:bottom="3dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="22dp" />
+            <solid android:color="@color/pb_card_bevel_top" />
+        </shape>
+    </item>
+    <!-- Main sculpted ceramic surface gradient -->
+    <item android:top="1.5dp" android:left="1dp" android:right="1dp" android:bottom="3.5dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="20.5dp" />
+            <gradient
+                android:angle="270"
+                android:startColor="@color/pb_surface_top"
+                android:endColor="@color/pb_surface_bottom" />
+        </shape>
+    </item>
+</layer-list>

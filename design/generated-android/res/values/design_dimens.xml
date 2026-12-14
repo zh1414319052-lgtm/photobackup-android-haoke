@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-generated exact dp/sp measurements from .haoke-ui.json -->
+<resources>
+    <dimen name="glass_blur_dp">18dp</dimen>
+    <dimen name="board_home_width">360dp</dimen>
+    <dimen name="board_home_height">640dp</dimen>
+    <dimen name="home_guide_bottom_glass_dock_w">336dp</dimen>
+    <dimen name="home_guide_bottom_glass_dock_h">153.6dp</dimen>
+    <dimen name="home_guide_bottom_glass_dock_radius">24dp</dimen>
+</resources>

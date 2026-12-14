@@ -1,25 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="fr.s13d.photobackup">
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Optional: only requested when user binds specific home Wi-Fi SSIDs -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Optional: only requested when user scans a server QR code -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
+    <!-- Media access permissions across Android 5 - Android 15+ -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
 
     <application
         android:name=".PBApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
-        android:theme="@style/AppTheme">
+        android:theme="@style/AppTheme"
+        tools:targetApi="35">
 
-        <!-- Activities -->
+        <!-- Main Activity -->
         <activity
             android:name=".PBActivity"
-            android:label="@string/app_name" >
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -29,21 +53,85 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <activity android:name=".journal.PBJournalActivity" android:label="@string/journal_title" />
-        <activity android:name=".about.PBAboutActivity" android:label="@string/about_title" />
 
-        <!-- Service -->
-        <service android:name=".PBService" android:exported="false" />
+        <!-- System Share Sheet Direct Upload Receiver -->
+        <activity
+            android:name=".ui.PBShareReceiveActivity"
+            android:exported="true"
+            android:label="@string/share_receive_label"
+            android:theme="@style/AppTheme.Dialog">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+        </activity>
 
-        <!-- Declaring broadcast receiver for BOOT_COMPLETED event -->
-        <receiver android:name=".PBBootBroadcastReceiver">
+        <!-- Server Configuration Activity -->
+        <activity
+            android:name=".ui.PBServerConfigActivity"
+            android:exported="false"
+            android:label="@string/server_pref_title"
+            android:parentActivityName=".PBActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- QR Code Capture Activity (Portrait-friendly) -->
+        <activity
+            android:name=".ui.PBQrCaptureActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:stateNotNeeded="true"
+            android:theme="@style/zxing_CaptureTheme"
+            android:windowSoftInputMode="stateAlwaysHidden" />
+
+        <!-- Upload Journal Activity -->
+        <activity
+            android:name=".journal.PBJournalActivity"
+            android:exported="false"
+            android:label="@string/journal_title"
+            android:parentActivityName=".PBActivity" />
+
+        <!-- About Activity -->
+        <activity
+            android:name=".about.PBAboutActivity"
+            android:exported="false"
+            android:label="@string/about_title"
+            android:parentActivityName=".PBActivity" />
+
+        <!-- Foreground Backup Service -->
+        <service
+            android:name=".PBService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Boot Broadcast Receiver -->
+        <receiver
+            android:name=".PBBootBroadcastReceiver"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
 
-        <!-- Declaring broadcast receiver for CONNECTIVITY_CHANGE event -->
-        <receiver android:name=".PBWifiBroadcastReceiver">
+        <!-- Legacy Connectivity Receiver (API < 24 fallback) -->
+        <receiver
+            android:name=".PBWifiBroadcastReceiver"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
             </intent-filter>

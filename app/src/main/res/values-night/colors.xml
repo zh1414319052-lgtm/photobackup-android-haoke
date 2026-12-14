@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Harmonious dark warm-slate ceramic palette for system dark mode -->
+    <color name="pb_primary">#28998F</color>
+    <color name="pb_primary_light">#37B0A5</color>
+    <color name="pb_primary_dark">#187169</color>
+    <color name="pb_primary_shadow">#0B3D38</color>
+    <color name="pb_on_primary">#FFFFFF</color>
+    <color name="pb_primary_container">#133B37</color>
+    <color name="pb_on_primary_container">#BCECE6</color>
+
+    <color name="pb_secondary">#9FA6A1</color>
+    <color name="pb_on_secondary">#161B18</color>
+    <color name="pb_secondary_container">#282C29</color>
+    <color name="pb_on_secondary_container">#E2E5E1</color>
+
+    <color name="pb_background">#161817</color>
+    <color name="pb_surface">#202321</color>
+    <color name="pb_surface_top">#262A28</color>
+    <color name="pb_surface_bottom">#1D201E</color>
+    <color name="pb_surface_variant">#1A1D1B</color>
+    <color name="pb_well_bg">#171918</color>
+    <color name="pb_well_inner_shadow">#0D0F0E</color>
+    <color name="pb_well_bottom_glow">#2D322F</color>
+    <color name="pb_card_shadow">#0C0E0D</color>
+    <color name="pb_card_bevel_top">#303532</color>
+    <color name="pb_outline">#2E3330</color>
+    <color name="pb_divider">#2B2F2D</color>
+
+    <color name="pb_text_primary">#F0EFEA</color>
+    <color name="pb_text_secondary">#A6AAA4</color>
+    <color name="pb_text_tertiary">#7C807B</color>
+    <color name="pb_icon_ink">#CFD3CE</color>
+
+    <!-- Semantic status colors (Dark) -->
+    <color name="pb_status_saved">#4ADE80</color>
+    <color name="pb_status_saved_bg">#153422</color>
+    <color name="pb_status_waiting">#FBBF24</color>
+    <color name="pb_status_waiting_bg">#3A2A10</color>
+    <color name="pb_status_error">#F87171</color>
+    <color name="pb_status_error_bg">#3D1A1C</color>
+    <color name="pb_status_paused">#9EA5A0</color>
+    <color name="pb_status_paused_bg">#292E2B</color>
+
+    <color name="pb_switch_track_off">#343936</color>
+    <color name="pb_switch_thumb">#F4F3EE</color>
+    <color name="pb_switch_thumb_bottom">#D8D5CD</color>
+    <color name="pb_launcher_bg">#14726A</color>
+</resources>

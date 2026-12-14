@@ -46,3 +46,7 @@ build/
 
 # Mac oS X
 .DS_Store
+
+# Local machine handoff metadata
+docs/HAOKE_HANDOFF.json
+local.properties

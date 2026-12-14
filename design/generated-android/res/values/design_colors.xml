@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-generated from .haoke-ui.json (CSS #RRGGBBAA converted to Android #AARRGGBB) -->
+<resources>
+    <color name="accent_primary">#1C7A72</color>
+    <color name="accent_secondary">#659D97</color>
+    <color name="bg_canvas">#F8FAFC</color>
+    <color name="board_home_bg">#F8FAFC</color>
+    <color name="glass_stroke_bottom">#1A0F172A</color>
+    <color name="glass_stroke_top">#CCFFFFFF</color>
+    <color name="glass_tint_bottom">#CCF1F5F9</color>
+    <color name="glass_tint_top">#B8FFFFFF</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+</resources>

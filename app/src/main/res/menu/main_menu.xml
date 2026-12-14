@@ -3,7 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/menu_upload_all"
-        android:icon="@drawable/ic_file_upload_white_24dp"
-        android:title="@string/upload_all"
-        app:showAsAction="always" />
+        android:title="@string/action_upload_all"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/menu_free_space"
+        android:title="@string/journal_menu_free_space"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_reset_history"
+        android:title="@string/journal_menu_reset_history"
+        app:showAsAction="never" />
 </menu>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subject strictly centered inside 54% safe zone (x: 28..80, y: 28..76) so no launcher mask clips it -->
+    <!-- Soft subtle drop shadow -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#33052A27"
+        android:strokeWidth="4.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M31,54.5 L54,34.5 L77,54.5 M38,50.5 L38,72.5 Q38,76 41.5,76 L66.5,76 Q70,76 70,72.5 L70,50.5 M54,67.5 L54,50.5 M46.5,57.5 L54,50 L61.5,57.5" />
+    <!-- Crisp tactile ceramic-white home-roof & upload arrow -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F7FAF9"
+        android:strokeWidth="4.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M31,53 L54,33 L77,53 M38,49 L38,71 Q38,74.5 41.5,74.5 L66.5,74.5 Q70,74.5 70,71 L70,49 M54,66 L54,49 M46.5,56 L54,48.5 L61.5,56" />
+</vector>

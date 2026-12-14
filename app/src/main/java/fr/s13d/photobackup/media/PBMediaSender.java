@@ -18,308 +18,375 @@
  */
 package fr.s13d.photobackup.media;
 
-import android.app.Notification;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
-import android.preference.PreferenceManager;
+import android.content.res.AssetFileDescriptor;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
+import java.util.Collection;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.s13d.photobackup.Log;
-import fr.s13d.photobackup.PBActivity;
 import fr.s13d.photobackup.PBApplication;
-import fr.s13d.photobackup.PBConstants;
 import fr.s13d.photobackup.R;
 import fr.s13d.photobackup.interfaces.PBMediaSenderInterface;
-import fr.s13d.photobackup.preferences.PBServerPreferenceFragment;
-import okhttp3.Call;
-import okhttp3.Callback;
-import okhttp3.Credentials;
-import okhttp3.FormBody;
-import okhttp3.MediaType;
-import okhttp3.MultipartBody;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
-
+import fr.s13d.photobackup.transport.PBPhotoBackupTransport;
+import fr.s13d.photobackup.transport.PBServerProfile;
+import fr.s13d.photobackup.transport.PBSmbTransport;
+import fr.s13d.photobackup.transport.PBUploadProgress;
+import fr.s13d.photobackup.transport.PBWebDavTransport;
+import fr.s13d.photobackup.util.PBDevicePolicyHelper;
+import fr.s13d.photobackup.util.PBLocaleManager;
+import fr.s13d.photobackup.util.PBNotificationHelper;
+import fr.s13d.photobackup.util.PBPreferenceMigrator;
+import okhttp3.HttpUrl;
 
 /**
- * The sender of medias
+ * Multi-backend serialized upload engine supporting PhotoBackup, WebDAV and SMB2/SMB3,
+ * live byte progress/throughput callbacks, smart device policies and Share-intent direct upload.
  */
 public class PBMediaSender {
+
     private static final String LOG_TAG = "PBMediaSender";
-    private static final String PASS_PARAM = "password";
-    private static final String UPFILE_PARAM = "upfile";
-    private static final String FILESIZE_PARAM = "filesize";
-    private static final String TEST_PATH = "/test";
-    private String serverUrl;
-    private final SharedPreferences preferences;
-    private final NotificationManager notificationManager;
-    private String credentials;
-    private Notification.Builder builder;
-    private OkHttpClient okClient;
-    private static final List<PBMediaSenderInterface> interfaces = new ArrayList<>();
-    private static int failureCount = 0;
-    private static final int TIMEOUT_IN_SECONDS = 60;
+    private static final long RECENT_THRESHOLD_SECONDS = 600L;
 
-
-    public PBMediaSender() {
-        notificationManager = (NotificationManager) PBApplication.getApp().getSystemService(Context.NOTIFICATION_SERVICE);
-        preferences = PreferenceManager.getDefaultSharedPreferences(PBApplication.getApp());
-        serverUrl = removeFinalSlashes(preferences.getString(PBServerPreferenceFragment.PREF_SERVER_URL, ""));
+    public interface TestCallback {
+        void onResult(boolean success, @NonNull String message, @Nullable String redirectedBaseUrl);
     }
 
+    private final Context appContext;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final ExecutorService uploadExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService testExecutor = Executors.newCachedThreadPool();
+    private final CopyOnWriteArraySet<PBMediaSenderInterface> listeners = new CopyOnWriteArraySet<>();
+    private final Set<Long> queuedIds = ConcurrentHashMap.newKeySet();
+    private final AtomicInteger pendingCount = new AtomicInteger(0);
+    private volatile PBUploadProgress latestProgress = PBUploadProgress.idle();
 
-    public void addInterface(PBMediaSenderInterface senderInterface) {
-        interfaces.add(senderInterface);
+    public PBMediaSender(@NonNull final Context context) {
+        this.appContext = context.getApplicationContext();
     }
 
+    public void addInterface(@NonNull final PBMediaSenderInterface listener) {
+        listeners.add(listener);
+    }
 
-    ////////////////
-    // Send media //
-    ////////////////
-    public void send(final PBMedia media, boolean manual) {
-        // network
-        final String wifiOnlyString = preferences.getString(PBConstants.PREF_WIFI_ONLY, PBApplication.getApp().getResources().getString(R.string.only_wifi_default));
-        final boolean wifiOnly = wifiOnlyString.equals(PBApplication.getApp().getResources().getString(R.string.only_wifi));
-        final ConnectivityManager cm = (ConnectivityManager) PBApplication.getApp().getSystemService(Context.CONNECTIVITY_SERVICE);
-        final NetworkInfo info = cm.getActiveNetworkInfo();
-        final boolean onWifi = info != null && info.isConnected() && info.getType() == ConnectivityManager.TYPE_WIFI;
+    public void removeInterface(@NonNull final PBMediaSenderInterface listener) {
+        listeners.remove(listener);
+    }
 
-        // recently taken picture
-        final String uploadRecentOnlyString = preferences.getString(PBConstants.PREF_RECENT_UPLOAD_ONLY, PBApplication.getApp().getResources().getString(R.string.only_recent_upload_default));
-        final Boolean uploadRecentOnly = uploadRecentOnlyString.equals(PBApplication.getApp().getResources().getString(R.string.only_recent_upload));
-        final Boolean recentPicture = (System.currentTimeMillis() / 1000 - media.getDateAdded()) < 600;
+    @NonNull
+    public PBUploadProgress getLatestProgress() {
+        return latestProgress;
+    }
 
-        Log.i(LOG_TAG, "Connectivity: onWifi=" + onWifi + ", wifiOnly=" + wifiOnly + ", recentPicture=" + recentPicture.toString());
-        // test to send or not
-        final boolean conditionToSend = (!wifiOnly || onWifi) && (!uploadRecentOnly || recentPicture);
-        if (manual || conditionToSend) {
-            sendMedia(media);
+    public int getPendingCount() {
+        return Math.max(0, pendingCount.get());
+    }
+
+    public boolean isAutoPolicySatisfiedNow() {
+        final SharedPreferences prefs = PBPreferenceMigrator.getDefaultPrefs(appContext);
+        return PBDevicePolicyHelper.isAutoNetworkAllowed(appContext, prefs)
+                && PBDevicePolicyHelper.isPowerPolicySatisfied(appContext, prefs);
+    }
+
+    /**
+     * Enqueues a single media item. When forceManual is true, bypasses automatic Wi-Fi,
+     * SSID, battery, recent-only and file-size filters so explicit user actions run immediately.
+     */
+    public boolean enqueueMedia(@NonNull final PBMedia media, final boolean forceManual) {
+        if (!forceManual && !passesAutoFilters(media)) {
+            return false;
         }
-    }
+        if (!queuedIds.add(media.getId())) {
+            return false;
+        }
+        final int remaining = pendingCount.incrementAndGet();
+        dispatchProgress(new PBUploadProgress(true, media.getDisplayName(), 0L, media.getSizeBytes(), 0L, remaining));
 
-
-    private void sendMedia(final PBMedia media) {
-        final MediaType mediaTypeJPG = MediaType.parse("image/jpg");
-        final File upfile = new File(media.getPath());
-        final RequestBody requestBody = new MultipartBody.Builder()
-                .setType(MultipartBody.FORM)
-                .addFormDataPart(PASS_PARAM, preferences.getString(PBServerPreferenceFragment.PREF_SERVER_PASS_HASH, ""))
-                .addFormDataPart(FILESIZE_PARAM, String.valueOf(upfile.length()))
-                .addFormDataPart(UPFILE_PARAM, upfile.getName(), RequestBody.create(mediaTypeJPG, upfile))
-                .build();
-        final Request request = makePostRequest(requestBody);
-        getOkClient().newCall(request).enqueue(new Callback() {
-            @Override
-            public void onResponse(Call call, Response response) throws IOException {
-                Log.i(LOG_TAG, "Get response with code " + response.code());
-                if (response.code() == 200 || response.code() == 409) {
-                    sendDidSucceed(media);
+        uploadExecutor.execute(() -> {
+            try {
+                performUpload(media, forceManual);
+            } finally {
+                queuedIds.remove(media.getId());
+                final int left = Math.max(0, pendingCount.decrementAndGet());
+                if (left == 0) {
+                    dispatchProgress(PBUploadProgress.idle());
                 } else {
-                    sendDidFail(media, new Throwable(response.message()));
+                    dispatchProgress(new PBUploadProgress(true, media.getDisplayName(), 0L, 0L, 0L, left));
                 }
-                response.body().close();
-            }
-
-            @Override
-            public void onFailure(Call call, IOException e) {
-                Log.w(LOG_TAG, e.toString());
-                sendDidFail(media, e);
             }
         });
+        return true;
     }
 
-
-    ///////////////
-    // Send test //
-    ///////////////
-    public void test() {
-        final RequestBody requestBody = new FormBody.Builder()
-                .add(PASS_PARAM, preferences.getString(PBServerPreferenceFragment.PREF_SERVER_PASS_HASH, ""))
-                .build();
-        final Request request = makePostRequest(requestBody, TEST_PATH);
-        Log.i(LOG_TAG, "Initiating test call to " + request.url());
-
-        getOkClient().newCall(request).enqueue(new Callback() {
-            @Override
-            public void onResponse(Call call, Response response) throws IOException {
-                if (response.isSuccessful()) {
-                    testDidSucceed();
-                } else if (response.isRedirect()) {
-                    prepareRedirectFollowing(response);
-                    test(); // rerun
-                } else {
-                    testDidFail(response.message());
-                }
-                response.body().close();
+    public int enqueueBatch(@NonNull final Collection<PBMedia> items, final boolean forceManual) {
+        int count = 0;
+        for (final PBMedia media : items) {
+            if (enqueueMedia(media, forceManual)) {
+                count++;
             }
-
-            @Override
-            public void onFailure(Call call, IOException e) {
-                testDidFail(e.getLocalizedMessage());
-                Log.e(LOG_TAG, e);
-            }
-        });
-    }
-
-
-    /////////////////////
-    // Private methods //
-    /////////////////////
-    private Request makePostRequest(RequestBody requestBody) {
-        return makePostRequest(requestBody, "");
-    }
-
-
-    private Request makePostRequest(RequestBody requestBody, String pathSuffix) {
-        final Request.Builder requestBuilder = new Request.Builder()
-                .url(serverUrl + pathSuffix)
-                .header("User-Agent", PBApplication.PB_USER_AGENT)
-                .post(requestBody);
-        if (credentials != null) {
-            requestBuilder.header("Authorization", credentials);
         }
-        return requestBuilder.build();
+        return count;
     }
 
-
-    private void prepareRedirectFollowing(final Response response) {
-        final String redirection = response.header("Location");
-        Log.d(LOG_TAG, "Redirected to " + redirection);
-        String newUrl = removeFinalSlashes(redirection).substring(0, redirection.length() - TEST_PATH.length());
-        Log.d(LOG_TAG, "Update server url to " + newUrl);
-        serverUrl = newUrl;
-        preferences.edit().putString(PBServerPreferenceFragment.PREF_SERVER_URL, newUrl).apply();
+    private boolean passesAutoFilters(@NonNull final PBMedia media) {
+        final SharedPreferences prefs = PBPreferenceMigrator.getDefaultPrefs(appContext);
+        if (!PBDevicePolicyHelper.isAutoNetworkAllowed(appContext, prefs)) {
+            Log.i(LOG_TAG, "Deferred auto upload (network/SSID policy): " + media.getDisplayName());
+            return false;
+        }
+        if (!PBDevicePolicyHelper.isPowerPolicySatisfied(appContext, prefs)) {
+            Log.i(LOG_TAG, "Deferred auto upload (charging/battery policy): " + media.getDisplayName());
+            return false;
+        }
+        final boolean recentOnly = PBPreferenceMigrator.isRecentUploadOnly(prefs);
+        if (recentOnly && media.getAgeSeconds() >= RECENT_THRESHOLD_SECONDS) {
+            return false;
+        }
+        final long sizeBytes = media.getSizeBytes();
+        if (!PBDevicePolicyHelper.isFileSizeAllowedForAuto(appContext, prefs, sizeBytes)) {
+            Log.i(LOG_TAG, "Filtered auto upload by file size rules: " + media.getDisplayName());
+            return false;
+        }
+        return true;
     }
 
+    private void performUpload(@NonNull final PBMedia media, final boolean forceManual) {
+        final Context localized = PBLocaleManager.wrapContext(appContext);
+        final SharedPreferences prefs = PBPreferenceMigrator.getDefaultPrefs(appContext);
+        final PBServerProfile profile = PBServerProfile.fromPrefs(prefs);
 
-    private void createAuthCredentials() {
-        // add HTTP Basic Auth to the client
-        final String login = preferences.getString(PBServerPreferenceFragment.PREF_SERVER_HTTP_AUTH_LOGIN, "");
-        final String pass = preferences.getString(PBServerPreferenceFragment.PREF_SERVER_HTTP_AUTH_PASS, "");
-        if (preferences.getBoolean(PBServerPreferenceFragment.PREF_SERVER_HTTP_AUTH_SWITCH, false) &&
-                !preferences.getString(PBServerPreferenceFragment.PREF_SERVER_HTTP_AUTH_LOGIN, "").isEmpty() &&
-                !preferences.getString(PBServerPreferenceFragment.PREF_SERVER_HTTP_AUTH_PASS, "").isEmpty()) {
-            credentials = Credentials.basic(login, pass);
+        if (!profile.isValid()) {
+            markFailure(media, localized.getString(R.string.error_server_not_configured), forceManual);
+            return;
+        }
+        if (!PBDevicePolicyHelper.isNetworkConnected(appContext)) {
+            if (forceManual) {
+                markFailure(media, localized.getString(R.string.error_no_network), true);
+            } else {
+                media.setState(PBMedia.PBMediaState.WAITING);
+                notifyMediaChanged(media);
+            }
+            return;
+        }
+        if (!forceManual && (!PBDevicePolicyHelper.isAutoNetworkAllowed(appContext, prefs)
+                || !PBDevicePolicyHelper.isPowerPolicySatisfied(appContext, prefs))) {
+            media.setState(PBMedia.PBMediaState.WAITING);
+            notifyMediaChanged(media);
+            return;
+        }
+
+        final long fileSize = resolveContentLength(media.getContentUri(), media.getSizeBytes(), media.getPath());
+        if (fileSize < 0L) {
+            markFailure(media, localized.getString(R.string.error_file_unreadable), forceManual);
+            return;
+        }
+
+        final PBUploadProgress.Listener progressListener = (written, total, bps) ->
+                dispatchProgress(new PBUploadProgress(
+                        true, media.getDisplayName(), written, total, bps, getPendingCount()));
+
+        final PBPhotoBackupTransport.Result result = dispatchTransportUpload(
+                profile,
+                media.getContentUri(),
+                media.getDisplayName(),
+                media.getMimeType(),
+                fileSize,
+                media.getDateAdded(),
+                progressListener
+        );
+
+        if (result.success) {
+            markSuccess(media, forceManual);
         } else {
-            credentials = null;
+            markFailure(media, result.message, forceManual);
         }
     }
 
+    /**
+     * Synchronous helper for System Share-sheet direct upload of arbitrary Content Uris.
+     * Call from a background thread.
+     */
+    @NonNull
+    public PBPhotoBackupTransport.Result uploadAdHocUri(@NonNull final Uri contentUri,
+                                                        @NonNull final String fileName,
+                                                        @NonNull final String mimeType,
+                                                        final long knownSize,
+                                                        @Nullable final PBUploadProgress.Listener progressListener) {
+        final Context localized = PBLocaleManager.wrapContext(appContext);
+        final SharedPreferences prefs = PBPreferenceMigrator.getDefaultPrefs(appContext);
+        final PBServerProfile profile = PBServerProfile.fromPrefs(prefs);
+        if (!profile.isValid()) {
+            return new PBPhotoBackupTransport.Result(
+                    false, localized.getString(R.string.error_server_not_configured), null, false);
+        }
+        if (!PBDevicePolicyHelper.isNetworkConnected(appContext)) {
+            return new PBPhotoBackupTransport.Result(
+                    false, localized.getString(R.string.error_no_network), null, false);
+        }
+        final long size = resolveContentLength(contentUri, knownSize, null);
+        if (size < 0L) {
+            return new PBPhotoBackupTransport.Result(
+                    false, localized.getString(R.string.error_file_unreadable), null, false);
+        }
+        return dispatchTransportUpload(
+                profile,
+                contentUri,
+                fileName,
+                mimeType,
+                size,
+                System.currentTimeMillis() / 1000L,
+                progressListener
+        );
+    }
 
-    private void sendDidSucceed(final PBMedia media) {
+    @NonNull
+    private PBPhotoBackupTransport.Result dispatchTransportUpload(
+            @NonNull final PBServerProfile profile,
+            @NonNull final Uri contentUri,
+            @NonNull final String fileName,
+            @NonNull final String mimeType,
+            final long fileSize,
+            final long dateAddedSeconds,
+            @Nullable final PBUploadProgress.Listener progressListener) {
+        switch (profile.backendType) {
+            case WEBDAV:
+                return PBWebDavTransport.uploadStream(
+                        appContext, profile, contentUri, fileName, mimeType, fileSize, dateAddedSeconds, progressListener);
+            case SMB:
+                return PBSmbTransport.uploadStream(
+                        appContext, profile, contentUri, fileName, fileSize, dateAddedSeconds, progressListener);
+            case PHOTOBACKUP:
+            default:
+                return PBPhotoBackupTransport.uploadStream(
+                        appContext, profile, contentUri, fileName, mimeType, fileSize, progressListener);
+        }
+    }
+
+    /**
+     * Tests connectivity for any configured backend profile (PhotoBackup, WebDAV or SMB).
+     */
+    public void testProfile(@NonNull final PBServerProfile profile, @NonNull final TestCallback callback) {
+        testExecutor.execute(() -> {
+            final PBPhotoBackupTransport.Result result;
+            switch (profile.backendType) {
+                case WEBDAV:
+                    result = PBWebDavTransport.testConnection(appContext, profile);
+                    break;
+                case SMB:
+                    result = PBSmbTransport.testConnection(appContext, profile);
+                    break;
+                case PHOTOBACKUP:
+                default:
+                    result = PBPhotoBackupTransport.testConnection(appContext, profile);
+                    break;
+            }
+            mainHandler.post(() -> callback.onResult(result.success, result.message, result.redirectedBaseUrl));
+        });
+    }
+
+    private void markSuccess(@NonNull final PBMedia media, final boolean notifyToast) {
         media.setState(PBMedia.PBMediaState.SYNCED);
         media.setErrorMessage("");
-        for (PBMediaSenderInterface senderInterface : interfaces) {
-            senderInterface.onSendSuccess();
-        }
+        refreshErrorNotificationFromStore();
+        final Context localized = PBLocaleManager.wrapContext(appContext);
+        mainHandler.post(() -> {
+            for (final PBMediaSenderInterface listener : listeners) {
+                listener.onMediaStateChanged(media);
+                listener.onSendSuccess();
+                if (notifyToast) {
+                    listener.onMessage(localized.getString(R.string.toast_upload_success, media.getDisplayName()));
+                }
+            }
+        });
     }
 
-
-    private void sendDidFail(final PBMedia media, final Throwable e) {
-        getNotificationBuilder().setSmallIcon(R.drawable.ic_error_outline_white_48dp);
+    private void markFailure(@NonNull final PBMedia media,
+                             @NonNull final String reason,
+                             final boolean notifyToast) {
         media.setState(PBMedia.PBMediaState.ERROR);
-        media.setErrorMessage(e.getLocalizedMessage());
-        for (PBMediaSenderInterface senderInterface : interfaces) {
-            senderInterface.onSendFailure();
-        }
-        Log.w(LOG_TAG, e.toString());
-        incrementFailureCount();
-        updateNotificationText();
+        media.setErrorMessage(reason);
+        refreshErrorNotificationFromStore();
+        final Context localized = PBLocaleManager.wrapContext(appContext);
+        mainHandler.post(() -> {
+            for (final PBMediaSenderInterface listener : listeners) {
+                listener.onMediaStateChanged(media);
+                listener.onSendFailure();
+                if (notifyToast) {
+                    listener.onMessage(localized.getString(R.string.toast_upload_failed, media.getDisplayName(), reason));
+                }
+            }
+        });
     }
 
-
-    private void testDidSucceed() {
-        for (final PBMediaSenderInterface senderInterface : interfaces) {
-            senderInterface.onMessage(PBApplication.getApp().getResources().getString(R.string.toast_configuration_ok));
-            senderInterface.onTestSuccess();
-        }
-    }
-
-
-    private void testDidFail(final String failMessage) {
-        final String message = PBApplication.getApp().getResources().getString(R.string.toast_configuration_ko) + " - (" + failMessage + ")";
-        Log.d(LOG_TAG, message);
-        for (final PBMediaSenderInterface senderInterface : interfaces) {
-            senderInterface.onMessage(message);
-            senderInterface.onTestFailure();
+    private void refreshErrorNotificationFromStore() {
+        final int errorCount = PBApplication.getMediaStore().getCounts().error;
+        if (errorCount > 0) {
+            PBNotificationHelper.showErrorNotification(appContext, errorCount);
+        } else {
+            PBNotificationHelper.cancelErrorNotification(appContext);
         }
     }
 
-
-    private void updateNotificationText() {
-        final String failureContent = PBApplication.getApp().getResources().getQuantityString(R.plurals.notif_failure, failureCount, failureCount);
-        getNotificationBuilder().setContentText(failureContent);
-        notificationManager.notify(0, getNotificationBuilder().build());
+    private void notifyMediaChanged(@NonNull final PBMedia media) {
+        mainHandler.post(() -> {
+            for (final PBMediaSenderInterface listener : listeners) {
+                listener.onMediaStateChanged(media);
+            }
+        });
     }
 
-
-    //////////////////
-    // Lazy loaders //
-    //////////////////
-    private OkHttpClient getOkClient() {
-        if (okClient == null) {
-            okClient = new OkHttpClient.Builder()
-                    .readTimeout(TIMEOUT_IN_SECONDS, TimeUnit.SECONDS)
-                    .connectTimeout(TIMEOUT_IN_SECONDS, TimeUnit.SECONDS)
-                    .writeTimeout(TIMEOUT_IN_SECONDS, TimeUnit.SECONDS)
-                    .build();
-            createAuthCredentials();
-        }
-        return okClient;
+    private void dispatchProgress(@NonNull final PBUploadProgress progress) {
+        latestProgress = progress;
+        mainHandler.post(() -> {
+            for (final PBMediaSenderInterface listener : listeners) {
+                listener.onUploadProgress(progress);
+            }
+        });
     }
 
-
-    private Notification.Builder getNotificationBuilder() {
-        if (builder == null) {
-            final Bitmap icon = BitmapFactory.decodeResource(PBApplication.getApp().getResources(), R.mipmap.ic_launcher);
-            builder = new Notification.Builder(PBApplication.getApp());
-            builder.setSmallIcon(R.drawable.ic_backup_white_48dp)
-                    .setContentTitle(PBApplication.getApp().getResources().getString(R.string.app_name))
-                    .setLargeIcon(icon);
-
-            // add content intent to reopen the activity
-            final Intent intent = new Intent(PBApplication.getApp(), PBActivity.class);
-            intent.setAction(Intent.ACTION_MAIN);
-            intent.addCategory(Intent.CATEGORY_LAUNCHER);
-            final PendingIntent resultPendingIntent = PendingIntent.getActivity(PBApplication.getApp(), 0, intent, 0);
-            builder.setContentIntent(resultPendingIntent);
+    private long resolveContentLength(@NonNull final Uri uri,
+                                      final long knownSize,
+                                      @Nullable final String fallbackPath) {
+        try (AssetFileDescriptor afd = appContext.getContentResolver().openAssetFileDescriptor(uri, "r")) {
+            if (afd != null && afd.getLength() >= 0L) {
+                return afd.getLength();
+            }
+        } catch (Exception ignored) {
+            // Fall through
         }
-        return builder;
+        if (knownSize > 0L) {
+            return knownSize;
+        }
+        if (fallbackPath != null) {
+            final File f = new File(fallbackPath);
+            if (f.exists() && f.canRead()) {
+                return f.length();
+            }
+        }
+        return -1L;
     }
 
-
-    ///////////
-    // Utils //
-    ///////////
-    private static String removeFinalSlashes(String s) {
-        if (s == null || s.length() == 0) {
-            return s;
-        }
-        int count = 0;
-        int length = s.length();
-        while (s.charAt(length - 1 - count) == '/') {
-            count++;
-        }
-
-        return s.substring(0, s.length() - count);
+    // Utility delegates kept for unit test compatibility
+    @Nullable
+    public static String resolveRedirectUrl(@NonNull final HttpUrl origin, @Nullable final String location) {
+        return PBPhotoBackupTransport.resolveRedirectUrl(origin, location);
     }
 
-
-    private static void incrementFailureCount() {
-        failureCount++;
+    @Nullable
+    public static String stripTestSuffix(@Nullable final String url) {
+        return PBPhotoBackupTransport.stripTestSuffix(url);
     }
 }

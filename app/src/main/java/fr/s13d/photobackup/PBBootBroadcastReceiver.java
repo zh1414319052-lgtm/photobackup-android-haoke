@@ -16,32 +16,38 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-
 package fr.s13d.photobackup;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.preference.PreferenceManager;
 
+import fr.s13d.photobackup.util.PBPermissionHelper;
+import fr.s13d.photobackup.util.PBPreferenceMigrator;
 
 /**
- * Receives boot broadcast intents and start PB service if required.
+ * Restores PhotoBackup foreground service on boot when enabled by the user.
  */
 public class PBBootBroadcastReceiver extends BroadcastReceiver {
 
+    private static final String LOG_TAG = "PBBootBroadcastReceiver";
+
     @Override
-	public void onReceive(final Context context, final Intent intent) {
-
-        if (intent != null && "android.intent.action.BOOT_COMPLETED".equals(intent.getAction())) {
-            final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
-            final boolean shouldRun = preferences.getBoolean(PBConstants.PREF_SERVICE_RUNNING, false);
-            if (shouldRun) {
-                final Intent startServiceIntent = new Intent(context, PBService.class);
-                context.startService(startServiceIntent);
-            }
+    public void onReceive(final Context context, final Intent intent) {
+        if (intent == null || !Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
+            return;
         }
-	}
-
+        final SharedPreferences prefs = PBPreferenceMigrator.getDefaultPrefs(context);
+        final boolean shouldRun = prefs.getBoolean(PBConstants.PREF_SERVICE_RUNNING, false);
+        if (!shouldRun) {
+            return;
+        }
+        if (!PBPreferenceMigrator.isServerConfigured(prefs)
+                || !PBPermissionHelper.hasAnyMediaAccess(context, false)) {
+            Log.i(LOG_TAG, "Skipping boot start: server not configured or permission missing");
+            return;
+        }
+        PBService.startBackupService(context);
+    }
 }

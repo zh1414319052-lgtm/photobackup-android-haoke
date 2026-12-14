@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:top="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <solid android:color="@color/pb_well_bottom_glow" />
+        </shape>
+    </item>
+    <item android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <solid android:color="#E8C6C6" />
+        </shape>
+    </item>
+    <item android:top="1.5dp" android:left="1dp" android:right="1dp" android:bottom="1.5dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="14.5dp" />
+            <solid android:color="@color/pb_status_error_bg" />
+        </shape>
+    </item>
+</layer-list>

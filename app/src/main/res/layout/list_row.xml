@@ -1,54 +1,102 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="fill_parent"
-    android:layout_height="fill_parent"
-    android:padding="5dip">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rowCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="14dp"
+    android:layout_marginVertical="5dp"
+    android:background="@drawable/bg_tactile_card"
+    android:gravity="center_vertical"
+    android:minHeight="80dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="12dp">
 
-    <!-- Thumbnail image on the left -->
-    <ImageView
-        android:contentDescription="@string/thumbnail_description"
-        android:id="@+id/thumbnail"
-        android:layout_width="50dip"
-        android:layout_height="50dip"
-        android:layout_centerVertical="true"
-        android:src="@android:drawable/ic_menu_gallery" />
-
-    <ImageView
-        android:id="@+id/state"
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/selectCheckBox"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignParentEnd="true"
-        android:layout_alignParentRight="true"
-        android:layout_centerVertical="true"
-        android:layout_margin="15dp"
-        android:contentDescription="@string/thumbnail_description"
-        android:src="@android:drawable/presence_invisible" />
+        android:layout_marginEnd="6dp"
+        android:clickable="false"
+        android:focusable="false"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:layout_width="56dp"
+        android:layout_height="56dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/thumbnail"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_tactile_well"
+            android:contentDescription="@string/thumbnail_description"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium" />
+
+        <TextView
+            android:id="@+id/videoBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="4dp"
+            android:background="@drawable/bg_video_badge"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="1.5dp"
+            android:text="@string/journal_video_badge"
+            android:textColor="#FFFFFF"
+            android:textSize="9.5sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <LinearLayout
-        android:orientation="vertical"
-        android:layout_centerVertical="true"
-        android:layout_toEndOf="@id/thumbnail"
-        android:layout_toRightOf="@id/thumbnail"
-        android:layout_toLeftOf="@id/state"
-        android:layout_toStartOf="@id/state"
-        android:layout_marginLeft="8dip"
-        android:layout_marginRight="8dip"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/filename"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="@android:style/TextAppearance.Small"
-            android:text="@string/name"
+            android:ellipsize="middle"
+            android:singleLine="true"
+            android:textColor="@color/pb_text_primary"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/errorHint"
-            android:layout_width="wrap_content"
+            android:id="@+id/metaText"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="@android:style/TextAppearance.Small" />
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="@color/pb_text_secondary"
+            android:textSize="12.5sp" />
+
+        <TextView
+            android:id="@+id/errorHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/pb_status_error"
+            android:textSize="12sp"
+            android:visibility="gone" />
     </LinearLayout>
 
-</RelativeLayout>
+    <TextView
+        android:id="@+id/stateBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_status_pill"
+        android:paddingHorizontal="11dp"
+        android:paddingVertical="4dp"
+        android:textSize="11.5sp"
+        android:textStyle="bold" />
+</LinearLayout>

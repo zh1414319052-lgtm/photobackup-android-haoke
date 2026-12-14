@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:top="2dp" android:left="0.5dp" android:right="0.5dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/pb_card_shadow" />
+        </shape>
+    </item>
+    <item android:bottom="2dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/pb_card_bevel_top" />
+        </shape>
+    </item>
+    <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="2.5dp">
+        <shape android:shape="oval">
+            <gradient
+                android:angle="270"
+                android:startColor="@color/pb_surface_top"
+                android:endColor="@color/pb_well_bg" />
+            <stroke android:width="0.7dp" android:color="@color/pb_outline" />
+        </shape>
+    </item>
+</layer-list>

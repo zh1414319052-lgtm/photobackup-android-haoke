@@ -1,0 +1,228 @@
+{
+  "schema": "haoke-ui-measure-v1",
+  "reference": "/Users/zh/.gemini/antigravity/brain/bc795fba-da9c-4992-b8ae-7e168456ef3d/style_c_tactile25d_1797245534880.jpg",
+  "referenceSha256": "f176ac097c67bba1f5f4eb8081af7b3ec0448ee674a38eeeea96496cbfafe74c",
+  "format": "JPEG",
+  "sourceSize": [
+    756,
+    1344
+  ],
+  "aspectRatio": 0.5625,
+  "targetLogicalSize": [
+    360.0,
+    640.0
+  ],
+  "unit": "dp",
+  "pxPerDp": 2.1,
+  "theme": "light",
+  "materialHints": {
+    "requiresFullBleedBackdrop": true,
+    "requiresBackdropBlur": true,
+    "recommendedBackdropBlurDp": 18,
+    "warning": "检测到原稿包含满幅画面与悬浮通透材质，必须使用真 backdropBlur 模糊透底与满幅底景，严禁用平涂不透明深色块替代。"
+  },
+  "androidDensityCalibration": {
+    "targetShortSideDp": 360.0,
+    "formula": "densityDpi = round(shortSidePx * 160 / 360.0)",
+    "warnIfDeviceLogicalWidthAboveDp": 430
+  },
+  "bands": {
+    "top_bar": {
+      "yStartDp": 0.0,
+      "yEndDp": 89.6,
+      "heightDp": 89.6,
+      "meanColor": "#E9E6DF",
+      "luminance": 230.1,
+      "colorVariance": 34.9
+    },
+    "hero_content": {
+      "yStartDp": 89.6,
+      "yEndDp": 409.6,
+      "heightDp": 320.0,
+      "meanColor": "#E2E5DF",
+      "luminance": 227.8,
+      "colorVariance": 44.2
+    },
+    "bottom_dock": {
+      "yStartDp": 409.6,
+      "yEndDp": 563.2,
+      "heightDp": 153.6,
+      "meanColor": "#EEECE7",
+      "luminance": 236.1,
+      "colorVariance": 29.7
+    },
+    "bottom_action_bar": {
+      "yStartDp": 563.2,
+      "yEndDp": 640.0,
+      "heightDp": 76.8,
+      "meanColor": "#EAE9E4",
+      "luminance": 233.1,
+      "colorVariance": 36.5
+    }
+  },
+  "accentColors": [
+    {
+      "hex": "#1C7A72",
+      "coverage": 0.0128,
+      "saturation": 0.768,
+      "hueDeg": 174.8
+    },
+    {
+      "hex": "#659D97",
+      "coverage": 0.0008,
+      "saturation": 0.358,
+      "hueDeg": 173.5
+    }
+  ],
+  "suggestedTokens": {
+    "bg_canvas": "#F8FAFC",
+    "text_primary": "#0F172A",
+    "text_secondary": "#475569",
+    "accent_primary": "#1C7A72",
+    "accent_secondary": "#659D97",
+    "glass_tint_top": "#FFFFFFB8",
+    "glass_tint_bottom": "#F1F5F9CC",
+    "glass_stroke_top": "#FFFFFFCC",
+    "glass_stroke_bottom": "#0F172A1A",
+    "glass_blur_dp": 18
+  },
+  "recommendedTypography": {
+    "titleSp": 17.5,
+    "sectionLabelSp": 14.5,
+    "pillButtonSp": 13.5,
+    "compactChipSp": 12.5,
+    "captionSp": 12.0,
+    "detectedMedianPillHeightDp": 30.0,
+    "guardrail": "禁止凭惯性写 11–12sp 小字；Android 端须校验设备 logicalWidthDp = shortSidePx / (densityDpi / 160)，避免高分低 DPI 模拟器（如 640dp）把字号缩水。"
+  },
+  "detectedRegions": [
+    {
+      "id": "region_01",
+      "zone": "top_bar",
+      "x": 16.0,
+      "y": 50.0,
+      "width": 112.0,
+      "height": 22.0,
+      "aspectRatio": 5.09,
+      "meanColor": "#A1A19C",
+      "topColor": "#BBBAB4",
+      "bottomColor": "#ACACA6",
+      "isGradient": true,
+      "isAccent": false,
+      "estimatedRadiusDp": 11.0,
+      "estimatedFontSizeSp": 12.5
+    },
+    {
+      "id": "region_02",
+      "zone": "hero_content",
+      "x": 292.0,
+      "y": 100.0,
+      "width": 40.0,
+      "height": 24.0,
+      "aspectRatio": 1.67,
+      "meanColor": "#93BAB4",
+      "topColor": "#A3C6C0",
+      "bottomColor": "#8EB5AF",
+      "isGradient": true,
+      "isAccent": false,
+      "estimatedRadiusDp": 12.0,
+      "estimatedFontSizeSp": 12.5
+    },
+    {
+      "id": "region_03",
+      "zone": "hero_content",
+      "x": 30.0,
+      "y": 104.0,
+      "width": 84.0,
+      "height": 18.0,
+      "aspectRatio": 4.67,
+      "meanColor": "#A7A8A4",
+      "topColor": "#B8B8B5",
+      "bottomColor": "#BCBCB8",
+      "isGradient": false,
+      "isAccent": false,
+      "estimatedRadiusDp": 9.0,
+      "estimatedFontSizeSp": null
+    },
+    {
+      "id": "region_04",
+      "zone": "hero_content",
+      "x": 54.0,
+      "y": 210.0,
+      "width": 48.0,
+      "height": 32.0,
+      "aspectRatio": 1.5,
+      "meanColor": "#C8D4C5",
+      "topColor": "#BDD2BE",
+      "bottomColor": "#DBD9D1",
+      "isGradient": true,
+      "isAccent": false,
+      "estimatedRadiusDp": 16.0,
+      "estimatedFontSizeSp": 12.5
+    },
+    {
+      "id": "region_05",
+      "zone": "hero_content",
+      "x": 184.0,
+      "y": 276.0,
+      "width": 148.0,
+      "height": 30.0,
+      "aspectRatio": 4.93,
+      "meanColor": "#448F88",
+      "topColor": "#4E978F",
+      "bottomColor": "#468B84",
+      "isGradient": true,
+      "isAccent": true,
+      "estimatedRadiusDp": 15.0,
+      "estimatedFontSizeSp": 12.5
+    },
+    {
+      "id": "region_06",
+      "zone": "bottom_dock",
+      "x": 62.0,
+      "y": 398.0,
+      "width": 50.0,
+      "height": 26.0,
+      "aspectRatio": 1.92,
+      "meanColor": "#C9C9C5",
+      "topColor": "#B2B1AE",
+      "bottomColor": "#D6D6D1",
+      "isGradient": true,
+      "isAccent": false,
+      "estimatedRadiusDp": 13.0,
+      "estimatedFontSizeSp": 12.5
+    },
+    {
+      "id": "region_07",
+      "zone": "bottom_action_bar",
+      "x": 62.0,
+      "y": 552.0,
+      "width": 132.0,
+      "height": 26.0,
+      "aspectRatio": 5.08,
+      "meanColor": "#D6D6D1",
+      "topColor": "#C7C7C3",
+      "bottomColor": "#DAD9D4",
+      "isGradient": true,
+      "isAccent": false,
+      "estimatedRadiusDp": 13.0,
+      "estimatedFontSizeSp": 12.5
+    },
+    {
+      "id": "region_08",
+      "zone": "bottom_action_bar",
+      "x": 292.0,
+      "y": 594.0,
+      "width": 40.0,
+      "height": 24.0,
+      "aspectRatio": 1.67,
+      "meanColor": "#93B9B3",
+      "topColor": "#9ABFB9",
+      "bottomColor": "#97B9B3",
+      "isGradient": false,
+      "isAccent": false,
+      "estimatedRadiusDp": 12.0,
+      "estimatedFontSizeSp": 12.5
+    }
+  ]
+}

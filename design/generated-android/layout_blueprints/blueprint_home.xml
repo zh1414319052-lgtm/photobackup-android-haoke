@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-generated from .haoke-ui.json board="home" (360x640 dp) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/board_home_bg">
+    <View android:id="@+id/home_guide_bottom_glass_dock" android:layout_width="336dp" android:layout_height="153.6dp" android:layout_marginStart="12dp" android:layout_marginTop="409.6dp" android:background="@drawable/bg_home_guide_bottom_glass_dock" /> <!-- backdropBlur=18dp -->
+</FrameLayout>
